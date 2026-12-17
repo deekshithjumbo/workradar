@@ -13,6 +13,8 @@ One screen for a busy team lead: today's top work, what happened, what needs att
 
 A dark purple design, with a sidebar (☰ folds it) on laptop and pill tabs on phone.
 
+**Live app:** https://workradar-chi.vercel.app
+
 ## How to open it
 1. Click the green **Code** button above, then **Download ZIP**.
 2. Unzip it (right-click the file, then **Extract All**).

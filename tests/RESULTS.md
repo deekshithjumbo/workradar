@@ -4,6 +4,6 @@ Checked in Microsoft Edge (hidden window), at laptop and phone width. The full l
 
 - Dashboard, feed filters, search, item details, Assign, Mark Done, Snooze and Nudge work.
 - Team, Activity and Reports pages work, including Suggest reassignment.
-- AI summary and Risk Radar work with a stand-in AI, and show "Offline" without one.
+- AI summary and Risk Radar return real Gemini results on https://workradar-chi.vercel.app, and show "Offline" without AI. If Google is busy, backup models are tried.
 
-Not tested: the real Gemini call, pasting copied text, a real phone, other browsers.
+Not tested: pasting copied text, a real phone, other browsers.
