@@ -65,7 +65,7 @@ module.exports = async function (req, res) {
       })
     };
     // Google's models are sometimes busy (503) or retired (404), so try backups in turn
-    const models = [process.env.GEMINI_MODEL || "gemini-3.8-flash", "gemini-flash-latest", "gemini-3.6-flash", "gemini-3.5-flash-lite"];
+    const models = [process.env.GEMINI_MODEL || "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash", "gemini-flash-latest"];
     let reply;
     for (const model of models) {
       try {
