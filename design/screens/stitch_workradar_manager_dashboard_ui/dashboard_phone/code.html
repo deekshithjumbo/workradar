@@ -1,0 +1,304 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard (Phone) — WorkRadar</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#E8F2FF',
+        'on-primary-soft': '#1E40AF',
+        'primary-deep': '#1D4ED8',
+        'surface': '#F8FAFF',
+        'surface-card': '#FFFFFF',
+        'surface-muted': '#F1F5F9',
+        'on-surface': '#0F172A',
+        'on-surface-secondary': '#64748B',
+        'outline': '#CBD5E1',
+        'outline-subtle': '#E2E8F0',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#166534',
+        'urgent': '#EF4444',
+        'on-urgent': '#1C1C1C',
+        'urgent-container': '#FEE2E2',
+        'on-urgent-container': '#B91C1C',
+        'info-container': '#DBEAFE',
+        'on-info-container': '#1E40AF',
+        'track-container': '#F3E8FF',
+        'on-track-container': '#6D28D9',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '21px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Mobile Header -->
+    <header class="bg-surface-card border-b border-outline-subtle px-lg py-md flex items-center justify-between gap-md sticky top-0 z-20">
+      <div class="flex flex-col">
+        <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Today&#39;s Pulse</h1>
+        <p class="font-body text-body-sm text-on-surface-secondary tabular-nums" data-design-text-token="body-sm">6-person team · Thu, Dec 17</p>
+      </div>
+      <div class="flex items-center gap-sm">
+        <a href="../search/Search.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Search" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-card border border-outline-subtle text-on-surface-secondary">
+          <span class="material-symbols-outlined text-[18px]">search</span>
+        </a>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-card border border-outline-subtle text-on-surface-secondary">
+          <span class="material-symbols-outlined text-[18px]">notifications</span>
+          <span class="w-2 h-2 rounded-full bg-urgent absolute top-1.5 right-2"></span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 p-lg flex flex-col gap-lg">
+      <!-- Mobile Summary Card -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-primary-soft border border-info-container rounded-xl p-lg flex flex-col gap-md">
+        <div class="flex items-center gap-md">
+          <span class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">priority_high</span>
+          </span>
+          <div>
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">3 urgent items need you first.</h2>
+            <p class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Maya Lin &amp; Priya Nair blocked · 5 done</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-xs">
+            <span class="px-sm py-xs rounded-full bg-urgent-container text-on-urgent-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">3 Urgent</span>
+            <span class="px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">5 Done</span>
+          </div>
+          <a href="../priority-feed/PriorityFeed.html" class="px-md py-xs rounded-full bg-primary text-on-primary font-label text-label-sm" data-design-text-token="label-sm">Triage →</a>
+        </div>
+      </article>
+
+      <!-- 1. Needs attention now -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card border border-outline-subtle rounded-xl p-lg shadow-[0_2px_10px_-2px_rgba(37,99,235,0.06)] flex flex-col gap-md">
+        <header class="flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-xs">
+            <span class="material-symbols-outlined text-urgent text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">error</span>
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Needs attention now</h2>
+          </div>
+          <span class="px-sm py-xs rounded-full bg-urgent-container text-on-urgent-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">3</span>
+        </header>
+        <div class="flex flex-col gap-sm">
+          <a href="../item-details/ItemDetails.html" class="p-md rounded-DEFAULT bg-surface border border-outline-subtle flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm min-w-0">
+              <span class="w-7 h-7 rounded-DEFAULT bg-surface-card border border-outline-subtle flex items-center justify-center shrink-0" aria-label="Jira">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"><path d="M11.53 2c0 2.4 1.97 4.35 4.35 4.35h1.78v1.7c0 2.4 1.94 4.34 4.34 4.35V2.84a.84.84 0 0 0-.84-.84h-9.63z" fill="#2684FF"></path><path d="M6.77 6.8a4.36 4.36 0 0 0 4.34 4.34h1.8v1.72a4.36 4.36 0 0 0 4.34 4.34V7.63a.84.84 0 0 0-.83-.83H6.77z" fill="#0052CC"></path><path d="M2 11.6a4.35 4.35 0 0 0 4.34 4.34h1.8v1.72A4.35 4.35 0 0 0 12.48 22v-9.57a.84.84 0 0 0-.84-.83H2z" fill="#2684FF"></path></svg>
+              </span>
+              <div class="min-w-0">
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Payment timeout (P1)</p>
+                <p class="font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">Maya Lin · 1h ago</p>
+              </div>
+            </div>
+            <span class="px-sm py-xs rounded-full bg-urgent-container text-on-urgent-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Urgent</span>
+          </a>
+
+          <a href="../item-details/ItemDetails.html" class="p-md rounded-DEFAULT bg-surface border border-outline-subtle flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm min-w-0">
+              <span class="w-7 h-7 rounded-DEFAULT bg-surface-card border border-outline-subtle flex items-center justify-center shrink-0" aria-label="GitHub">
+                <svg class="w-3.5 h-3.5 text-on-surface" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg>
+              </span>
+              <div class="min-w-0">
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Staging CI failed</p>
+                <p class="font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">Jordan Patel · 2h ago</p>
+              </div>
+            </div>
+            <span class="px-sm py-xs rounded-full bg-urgent-container text-on-urgent-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Urgent</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- 2. Who is blocked -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card border border-outline-subtle rounded-xl p-lg shadow-[0_2px_10px_-2px_rgba(37,99,235,0.06)] flex flex-col gap-md">
+        <header class="flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-xs">
+            <span class="material-symbols-outlined text-primary text-[18px]">block</span>
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Who is blocked</h2>
+          </div>
+          <span class="px-sm py-xs rounded-full bg-urgent-container text-on-urgent-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">2</span>
+        </header>
+        <div class="flex flex-col gap-sm">
+          <div class="p-md rounded-DEFAULT bg-surface border border-outline-subtle flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm min-w-0">
+              <span class="w-7 h-7 rounded-DEFAULT bg-surface-card border border-outline-subtle flex items-center justify-center shrink-0" aria-label="Slack">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zm1.271 0a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313z" fill="#E01E5A"></path><path d="M8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zm0 1.271a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312z" fill="#36C5F0"></path><path d="M18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zm-1.268 0a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312z" fill="#2EB67D"></path><path d="M15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zm0-1.268a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z" fill="#ECB22E"></path></svg>
+              </span>
+              <div class="min-w-0">
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Maya Lin</p>
+                <p class="font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">OAuth schema approval</p>
+              </div>
+            </div>
+            <span class="px-sm py-xs rounded-full bg-urgent-container text-on-urgent-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Blocked</span>
+          </div>
+
+          <div class="p-md rounded-DEFAULT bg-surface border border-outline-subtle flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm min-w-0">
+              <span class="w-7 h-7 rounded-DEFAULT bg-surface-card border border-outline-subtle flex items-center justify-center shrink-0" aria-label="Jira">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"><path d="M11.53 2c0 2.4 1.97 4.35 4.35 4.35h1.78v1.7c0 2.4 1.94 4.34 4.34 4.35V2.84a.84.84 0 0 0-.84-.84h-9.63z" fill="#2684FF"></path><path d="M6.77 6.8a4.36 4.36 0 0 0 4.34 4.34h1.8v1.72a4.36 4.36 0 0 0 4.34 4.34V7.63a.84.84 0 0 0-.83-.83H6.77z" fill="#0052CC"></path><path d="M2 11.6a4.35 4.35 0 0 0 4.34 4.34h1.8v1.72A4.35 4.35 0 0 0 12.48 22v-9.57a.84.84 0 0 0-.84-.83H2z" fill="#2684FF"></path></svg>
+              </span>
+              <div class="min-w-0">
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Priya Nair</p>
+                <p class="font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">Onboarding icon specs</p>
+              </div>
+            </div>
+            <span class="px-sm py-xs rounded-full bg-urgent-container text-on-urgent-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Blocked</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. Top work today -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card border border-outline-subtle rounded-xl p-lg shadow-[0_2px_10px_-2px_rgba(37,99,235,0.06)] flex flex-col gap-md">
+        <header class="flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-xs">
+            <span class="material-symbols-outlined text-primary text-[18px]">emoji_events</span>
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Top work today</h2>
+          </div>
+          <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">See all →</span>
+        </header>
+        <div class="flex flex-col divide-y divide-outline-subtle">
+          <div class="py-sm first:pt-0 last:pb-0 flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm min-w-0">
+              <span class="w-7 h-7 rounded-DEFAULT bg-surface flex items-center justify-center shrink-0" aria-label="Slack">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zm1.271 0a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313z" fill="#E01E5A"></path><path d="M8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zm0 1.271a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312z" fill="#36C5F0"></path><path d="M18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zm-1.268 0a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312z" fill="#2EB67D"></path><path d="M15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zm0-1.268a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z" fill="#ECB22E"></path></svg>
+              </span>
+              <div class="min-w-0">
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">API rate limit fix</p>
+                <p class="font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">Lucas Meyer · 2h ago</p>
+              </div>
+            </div>
+            <span class="px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Done</span>
+          </div>
+
+          <div class="py-sm first:pt-0 last:pb-0 flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm min-w-0">
+              <span class="w-7 h-7 rounded-DEFAULT bg-surface flex items-center justify-center shrink-0" aria-label="Jira">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"><path d="M11.53 2c0 2.4 1.97 4.35 4.35 4.35h1.78v1.7c0 2.4 1.94 4.34 4.34 4.35V2.84a.84.84 0 0 0-.84-.84h-9.63z" fill="#2684FF"></path><path d="M6.77 6.8a4.36 4.36 0 0 0 4.34 4.34h1.8v1.72a4.36 4.36 0 0 0 4.34 4.34V7.63a.84.84 0 0 0-.83-.83H6.77z" fill="#0052CC"></path><path d="M2 11.6a4.35 4.35 0 0 0 4.34 4.34h1.8v1.72A4.35 4.35 0 0 0 12.48 22v-9.57a.84.84 0 0 0-.84-.83H2z" fill="#2684FF"></path></svg>
+              </span>
+              <div class="min-w-0">
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Search query latency</p>
+                <p class="font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm">Sam Rivera · 3h ago</p>
+              </div>
+            </div>
+            <span class="px-sm py-xs rounded-full bg-info-container text-on-info-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">In Progress</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. What happened today -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card border border-outline-subtle rounded-xl p-lg shadow-[0_2px_10px_-2px_rgba(37,99,235,0.06)] flex flex-col gap-md">
+        <header class="flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-xs">
+            <span class="material-symbols-outlined text-primary text-[18px]">monitoring</span>
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">What happened today</h2>
+          </div>
+          <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">See all →</span>
+        </header>
+        <div class="flex flex-col divide-y divide-outline-subtle">
+          <div class="py-sm first:pt-0 last:pb-0 flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm min-w-0">
+              <span class="w-7 h-7 rounded-DEFAULT bg-surface flex items-center justify-center shrink-0" aria-label="Email">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2z" fill="#E8F2FF" stroke="#2563EB" stroke-width="1.8"></path><path d="M22 6l-10 7L2 6" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              </span>
+              <div class="min-w-0">
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Design feedback sent</p>
+                <p class="font-body text-body-sm text-on-surface-secondary tabular-nums" data-design-text-token="body-sm">Priya Nair · 9:24 AM</p>
+              </div>
+            </div>
+            <span class="px-sm py-xs rounded-full bg-info-container text-on-info-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Info</span>
+          </div>
+
+          <div class="py-sm first:pt-0 last:pb-0 flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm min-w-0">
+              <span class="w-7 h-7 rounded-DEFAULT bg-surface flex items-center justify-center shrink-0" aria-label="Slack">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zm1.271 0a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313z" fill="#E01E5A"></path><path d="M8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zm0 1.271a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312z" fill="#36C5F0"></path><path d="M18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zm-1.268 0a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312z" fill="#2EB67D"></path><path d="M15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zm0-1.268a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z" fill="#ECB22E"></path></svg>
+              </span>
+              <div class="min-w-0">
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Standup completed</p>
+                <p class="font-body text-body-sm text-on-surface-secondary tabular-nums" data-design-text-token="body-sm">Hannah Brooks · 10:00 AM</p>
+              </div>
+            </div>
+            <span class="px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Done</span>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <!-- Floating Pill Bottom Navigation (Inspired by Mobile Reference) -->
+    <nav class="fixed bottom-4 left-4 right-4 z-30 bg-primary rounded-full p-xs shadow-lg flex items-center justify-between gap-xs" aria-label="Mobile navigation">
+      <a href="../dashboard-mobile/DashboardMobile.html" class="flex-1 py-sm px-md rounded-full bg-surface-card text-primary flex items-center justify-center gap-xs font-label text-label-sm">
+        <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">home</span>
+        <span data-design-text-token="label-sm">Home</span>
+      </a>
+      <a href="../priority-feed/PriorityFeed.html" class="flex-1 py-sm px-md rounded-full text-on-primary flex items-center justify-center gap-xs font-label text-label-sm">
+        <span class="material-symbols-outlined text-[18px]">bolt</span>
+        <span data-design-text-token="label-sm">Feed</span>
+      </a>
+      <a href="../search/Search.html" class="flex-1 py-sm px-md rounded-full text-on-primary flex items-center justify-center gap-xs font-label text-label-sm">
+        <span class="material-symbols-outlined text-[18px]">search</span>
+        <span data-design-text-token="label-sm">Search</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

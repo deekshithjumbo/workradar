@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorkRadar: Product Requirements Document</title>
+<style>
+  @page { size: A4; margin: 12mm 14mm; }
+  body { font: 10.5pt/1.4 "Segoe UI", Arial, sans-serif; color: #1c2430; max-width: 182mm; margin: 0 auto; padding: 8px; }
+  h1 { font-size: 17pt; margin: 0 0 2px; }
+  .meta { color: #5a6472; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 2px solid #2f5fd0; }
+  h2 { font-size: 12pt; color: #2f5fd0; margin: 10px 0 3px; break-after: avoid; }
+  h3 { font-size: 10.5pt; margin: 6px 0 2px; break-after: avoid; }
+  p { margin: 0 0 4px; }
+  ul, ol { margin: 0 0 4px; padding-left: 18px; }
+  li, tr { break-inside: avoid; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #c9d0da; padding: 2px 6px; text-align: left; }
+  th { background: #eef2fa; }
+  @media print { body { padding: 0; } }
+</style>
+</head>
+<body>
+<h1>WorkRadar: Product Requirements Document</h1>
+<p class="meta">DEEKSHITH &middot; 17 December 2026</p>
+
+<h2>Problem statement</h2>
+<p>Software team leads check Slack, Jira, GitHub and Email one by one to learn what is going on. This takes time every morning, and blocked people are often noticed late. WorkRadar puts the team's day on one screen.</p>
+
+<h2>Target users</h2>
+<ul>
+<li><strong>Main:</strong> a software team lead managing 8 people, using a laptop at the desk and a phone on the move.</li>
+<li><strong>Also helped:</strong> team members, who get unblocked sooner.</li>
+</ul>
+
+<h2>User personas</h2>
+<ul>
+<li><strong>Priya, engineering team lead.</strong> In meetings most of the day. Wants to know in two minutes who is stuck and what is urgent.</li>
+<li><strong>Arjun, new team lead.</strong> Still learning what to watch. Wants the app to say what matters first and why.</li>
+<li><strong>Meera, developer (affected, not a main user).</strong> Often waits for reviews or answers. Wants her lead to notice without chasing.</li>
+</ul>
+
+<h2>User journey</h2>
+<ol>
+<li>Priya opens WorkRadar in the morning.</li>
+<li>She reads a short summary of the day.</li>
+<li>She sees who is blocked at the top of the priority feed.</li>
+<li>She opens an item to read what happened and where it came from.</li>
+<li>She assigns it, marks it done, snoozes it, or drafts a nudge.</li>
+<li>Later she searches for a specific item or person.</li>
+<li>She returns before the end of the day to check what changed.</li>
+</ol>
+
+<h2>Key pain points</h2>
+<ul>
+<li>Information is spread across four tools.</li>
+<li>Hard to tell urgent items from noise.</li>
+<li>Blockers stay hidden inside message threads and comments.</li>
+<li>Catching up after meetings is slow.</li>
+<li>Writing a polite follow-up takes effort, so it gets delayed.</li>
+</ul>
+
+<h2>Success metrics</h2>
+<table>
+<tr><th>Target</th><th>How it is checked</th></tr>
+<tr><td>Name every blocked person within 30 seconds</td><td>Timed test with 3 to 5 people</td></tr>
+<tr><td>Understand the day within 2 minutes</td><td>Timed test, then ask them to describe it</td></tr>
+<tr><td>Find a named item within 15 seconds</td><td>Timed search task</td></tr>
+<tr><td>Complete Assign, Mark Done, Snooze and Nudge without help</td><td>4 of 5 testers succeed</td></tr>
+<tr><td>Usable on laptop and phone</td><td>Run every task on both</td></tr>
+</table>
+
+<h2>MVP scope</h2>
+<h3>In</h3>
+<ul>
+<li>Dashboard with today's top work, what happened today, what needs attention now and who is blocked.</li>
+<li>Short summary, priority feed, search and item details.</li>
+<li>Blocked timer and "who is overloaded" view.</li>
+<li>Assign, Mark Done, Snooze and Nudge.</li>
+<li>Empty and error screens.</li>
+</ul>
+<h3>Out</h3>
+<ul>
+<li>Real connections to Slack, Jira, GitHub or Email.</li>
+<li>Login, multiple teams and notifications.</li>
+<li>Sending messages from the app.</li>
+</ul>
+<h3>Important limits</h3>
+<ul>
+<li>All data is pretend data.</li>
+<li>Actions are remembered only in the browser where they were made. They do not appear on another device.</li>
+<li>The summary is assembled by fixed rules, not written by a live AI model. The brief asks for an AI-powered app, so a real AI summary is the first thing to revisit before submission.</li>
+</ul>
+
+<h2>Assumptions</h2>
+<ul>
+<li>The manager leads one software team of 8 people.</li>
+<li>Order of importance: blocked people, then deadlines at risk, then everything else.</li>
+<li>"Blocked" means a person cannot continue until someone acts.</li>
+<li>Nudge writes a draft Slack message. The manager copies and sends it.</li>
+<li>Assign means choosing a team member from a list.</li>
+<li>Snooze hides an item until a chosen later time.</li>
+<li>The blocked timer counts from when the pretend data says the block began, and turns redder over time.</li>
+<li>"Overloaded" means clearly more open items than the rest: at least 2 above the team average.</li>
+<li>The app is in English.</li>
+<li>Plain web files that open in a browser, with nothing extra to install.</li>
+</ul>
+
+<h2>Features</h2>
+<h3>Must-have</h3>
+<ul>
+<li>Dashboard</li>
+<li>AI summary (rule-based in this version)</li>
+<li>Priority feed, blocked people first</li>
+<li>Search</li>
+<li>Item details page</li>
+<li>Assign, Mark Done, Snooze</li>
+<li>Empty and error states</li>
+<li>Works on laptop and phone</li>
+<li>Nudge button: drafts a message to a blocked person (our own added idea)</li>
+<li>Blocked timer: shows how long each person has been stuck</li>
+<li>Who is overloaded: a bar per person showing their open work</li>
+</ul>
+<h3>Nice-to-have</h3>
+<ul>
+<li>Summary written by a real AI model</li>
+<li>Filters by person or source</li>
+<li>Undo for actions</li>
+<li>"What changed since I last looked"</li>
+<li>Real connections to the four tools</li>
+</ul>
+</body>
+</html>
