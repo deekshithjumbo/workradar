@@ -64,12 +64,21 @@ module.exports = async function (req, res) {
         generationConfig: { responseMimeType: "application/json", responseSchema: task.schema }
       })
     };
-    // If the first model name is ever retired, try Google's "latest" name
+    // Google's models are sometimes busy (503) or retired (404), so try backups in turn
+    const models = [process.env.GEMINI_MODEL || "gemini-3.8-flash", "gemini-flash-latest", "gemini-3.6-flash", "gemini-3.5-flash-lite"];
     let reply;
-    for (const model of [process.env.GEMINI_MODEL || "gemini-3.8-flash", "gemini-flash-latest"]) {
-      reply = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", request);
-      if (reply.status !== 404) break;
+    for (const model of models) {
+      try {
+        reply = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent",
+          Object.assign({ signal: AbortSignal.timeout(10000) }, request));
+      } catch (e) {
+        console.error(model, e.message);
+        continue;
+      }
+      if (reply.ok || ![404, 429, 500, 503].includes(reply.status)) break;
+      console.error(model, reply.status);
     }
+    if (!reply) return res.status(502).json({ error: "Gemini did not answer in time" });
     if (!reply.ok) {
       console.error("Gemini error", reply.status, (await reply.text()).slice(0, 500));
       return res.status(502).json({ error: "Gemini answered with error " + reply.status });

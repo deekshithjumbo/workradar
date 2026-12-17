@@ -188,7 +188,7 @@
     if (aiSaved[key] && !again) return aiSaved[key];
     const entry = aiSaved[key] = { loading: true };
     const stop = new AbortController();
-    const timer = setTimeout(function () { stop.abort(); }, 25000);
+    const timer = setTimeout(function () { stop.abort(); }, 45000);
     Promise.resolve().then(function () {
       return fetch("api/ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: type, changes: sent }), signal: stop.signal });
     }).then(function (reply) {
@@ -235,14 +235,14 @@
       return { item: i, at: new Date(at || 0) };
     }).filter(function (e) { return e.at >= startOfToday(); })
       .sort(function (a, b) { return b.at - a.at; });
-    const openCount = all.filter(function (i) { return i.status !== "done"; }).length;
+    const openCount = all.filter(function (i) { return isOpen(i) || isBlocked(i); }).length;
     const date = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
     // The four big numbers
     const numbers = [
       ["Urgent", urgent.length, "urgent", "!"], ["Blocked", blocked.length, "blocked", "⊘"],
       ["Done today", all.filter(function (i) { return i.status === "done" && new Date(i.doneAt || i.time) >= startOfToday(); }).length, "done", "✓"],
-      ["Snoozed", all.filter(function (i) { return i.status === "snoozed"; }).length, "snoozed", "☾"]
+      ["Snoozed", all.filter(function (i) { return i.status === "snoozed"; }).length, "snoozed", '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M21 14.5A9 9 0 0 1 9.5 3a9 9 0 1 0 11.5 11.5z"/></svg>']
     ].map(function (n) {
       return '<div class="stat ' + n[2] + '"><i aria-hidden="true">' + n[3] + "</i><b>" + n[1] + "</b><span>" + n[0] + "</span></div>";
     }).join("");
