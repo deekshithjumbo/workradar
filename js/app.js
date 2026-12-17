@@ -169,11 +169,11 @@
 
     // The four big numbers use the same counts as the summary
     const numbers = [
-      ["Urgent", urgent.length, "hot"], ["Blocked", blocked.length, "hot"],
-      ["Done today", all.filter(function (i) { return i.status === "done" && new Date(i.doneAt || i.time) >= startOfToday(); }).length, ""],
-      ["Snoozed", all.filter(function (i) { return i.status === "snoozed"; }).length, ""]
+      ["Urgent", urgent.length, "urgent", "!"], ["Blocked", blocked.length, "blocked", "⊘"],
+      ["Done today", all.filter(function (i) { return i.status === "done" && new Date(i.doneAt || i.time) >= startOfToday(); }).length, "done", "✓"],
+      ["Snoozed", all.filter(function (i) { return i.status === "snoozed"; }).length, "snoozed", "☾"]
     ].map(function (n) {
-      return '<div class="stat ' + n[2] + '"><b>' + n[1] + "</b><span>" + n[0] + "</span></div>";
+      return '<div class="stat ' + n[2] + '"><i aria-hidden="true">' + n[3] + "</i><b>" + n[1] + "</b><span>" + n[0] + "</span></div>";
     }).join("");
 
     return '<section class="banner"><div><h1>' + s.headline + "</h1><p>" + esc(s.sentences.join(" ")) + "</p>" +
