@@ -4,7 +4,7 @@ Tested 18 December 2026 in Microsoft Edge (hidden window). Phone view was tested
 
 | # | WorkRadar must... | Result |
 |---|---|---|
-| 1 | Show a Dashboard with greeting, date, team counts, stat cards and the four work boxes | PASS |
+| 1 | Show a Dashboard with Good morning header, date, team counts, stat cards and the four work boxes | PASS |
 | 2 | Write an AI summary with Regenerate | NOT TESTED live (tested with a stand-in AI) |
 | 3 | Show a priority feed (blocked, then due within 24 hours, then urgent) | PASS |
 | 4 | Filter the feed by source, person, priority, status and overdue, together with search, with Clear all | PASS |
@@ -21,5 +21,5 @@ Tested 18 December 2026 in Microsoft Edge (hidden window). Phone view was tested
 | 15 | Copy the weekly report and the Nudge message | NOT TESTED (hidden browser can't paste) |
 | 16 | Show Risk Radar with High, Medium and Low, red pulse on High | NOT TESTED live (tested with a stand-in AI) |
 | 17 | Show the empty and error screens | PASS |
-| 18 | Fit a phone screen, with scrolling pill tabs at the top | PASS |
+| 18 | Show a sidebar that folds with ☰ on laptop, and fit a phone screen with scrolling pill tabs | PASS |
 | 19 | Show a simple summary labelled "Offline" when the AI is unavailable | PASS |

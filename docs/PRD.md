@@ -14,7 +14,7 @@ Software team leads check Slack, Jira, GitHub and Email one by one to learn what
 
 ## User journey
 1. Priya opens WorkRadar in the morning.
-2. She reads the day's numbers at a glance.
+2. She reads the greeting, AI summary and key numbers.
 3. She sees who is blocked at the top of the priority feed.
 4. She opens an item to read what happened and where it came from.
 5. She assigns it, marks it done, snoozes it, or drafts a nudge.
@@ -40,8 +40,8 @@ Software team leads check Slack, Jira, GitHub and Email one by one to learn what
 ## MVP scope
 **In**
 - Dashboard with today's top work, what happened today, what needs attention now and who is blocked.
-- Priority feed with filters, search and item details.
-- Blocked timer, Team, Activity and Reports pages.
+- AI summary, Risk Radar, priority feed with filters, search and item details.
+- Blocked timer, deadline countdown, Team, Activity and Reports pages.
 - Assign, Mark Done, Snooze and Nudge.
 - Empty and error screens.
 
@@ -69,7 +69,7 @@ Software team leads check Slack, Jira, GitHub and Email one by one to learn what
 
 ## Features
 **Must-have**
-- Dashboard
+- Dashboard with a Good morning header
 - AI summary by Gemini, with Regenerate and an offline fallback
 - Risk Radar: AI lists tasks likely to miss their deadline, rated High, Medium or Low
 - Priority feed, blocked people first
@@ -77,15 +77,14 @@ Software team leads check Slack, Jira, GitHub and Email one by one to learn what
 - Item details page
 - Assign, Mark Done, Snooze
 - Empty and error states
-- Works on laptop and phone
+- Dark purple look: sidebar with ☰ on laptop, pill tabs on phone
 - Nudge button: drafts a message to a blocked person (our own added idea)
 - Blocked timer: shows how long each person has been stuck
-- Who is overloaded: a bar per person showing their open work
 - Deadline countdown: green, amber (within 24 hours) or red (overdue)
 - Priority feed filters: person, priority, status, overdue and source, with Clear all
-- Team page: workload per person, with a reassignment suggestion
+- Team page: who is overloaded, workload and Suggest reassignment
 - Activity timeline of actions
-- Weekly report that can be copied
+- Reports: weekly snapshot that can be copied
 
 **Nice-to-have**
 - Undo for actions

@@ -3,7 +3,7 @@
 Screenshots of every page are in `design/screens/` (laptop and phone). `css/styles.css` holds the values.
 
 ## Feel
-Calm, dark and clear. Big white numbers, orange only for urgent; no blue.
+Calm, dark and clear. Big white numbers, orange for urgent, amber and red for deadlines and risk.
 
 ## Colours
 | Use | Colour |
@@ -16,6 +16,7 @@ Calm, dark and clear. Big white numbers, orange only for urgent; no blue.
 | Active menu item | `#8b3cf7` |
 | Orange, for Urgent only | `#FF8A1F` |
 | Done green | `#4ADE80` |
+| Deadline and risk: amber / red | `#facc15` / `#f87171` |
 
 ## Type and shape
 - Plus Jakarta Sans, falling back to the device font.
@@ -24,7 +25,7 @@ Calm, dark and clear. Big white numbers, orange only for urgent; no blue.
 - Stat cards: small icon tile on top, big number, small label.
 
 ## Motion
-Screens fade up gently (320ms); rows lift on hover. Motion is off if the device asks for less.
+Screens fade up gently (320ms); rows lift on hover; a shimmer while the AI writes; a red pulse on High risk. Motion is off if the device asks for less.
 
 ## Layout
 - **Laptop:** left sidebar (Dashboard, Priority Feed, Team, Activity, Reports, AI Insights) that folds with ☰; search bar at the top; no tabs.
