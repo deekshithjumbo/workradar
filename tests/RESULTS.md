@@ -22,3 +22,6 @@ All checks passed at laptop and phone width in Microsoft Edge, including the fol
 
 ## Health score, standup, countdown, focus mode (18 December 2026)
 All old and new checks passed at laptop and phone width. Pasting the copied standup text was not tested.
+
+## New pages (18 December 2026)
+All checks for the new dashboard, Team, Activity, Reports, feed filters and phone width passed. See docs/CHECKS.md.

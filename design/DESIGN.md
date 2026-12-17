@@ -13,6 +13,7 @@ Calm, dark and clear. Big white numbers, orange only for urgent; no blue.
 | Borders | `#303035` |
 | Text / quiet text | `#FFFFFF` / `#a5a5aa` |
 | Accent purple / lavender | `#8b7cf6` / `#c4bbfb` |
+| Active menu item | `#8b3cf7` |
 | Orange, for Urgent only | `#FF8A1F` |
 | Done green | `#4ADE80` |
 
@@ -26,8 +27,8 @@ Calm, dark and clear. Big white numbers, orange only for urgent; no blue.
 Screens fade up gently (320ms); rows lift on hover. Motion is off if the device asks for less.
 
 ## Layout
-- **Laptop:** left sidebar (Dashboard, Priority Feed, Search) that folds with ☰; search bar at the top; no tabs.
-- **Phone (760px and below):** no sidebar; pill tabs that scroll sideways; compact cards; filters as two dropdowns.
+- **Laptop:** left sidebar (Dashboard, Priority Feed, Team, Activity, Reports, AI Insights) that folds with ☰; search bar at the top; no tabs.
+- **Phone (760px and below):** no sidebar; pill tabs that scroll sideways; compact cards; filters as small dropdowns.
 
 ## Wording
 Direct and calm, sentence case, no exclamation marks. No app logos.

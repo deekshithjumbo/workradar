@@ -1,23 +1,24 @@
 # WorkRadar checks
 
-Tested 17 December 2026 in Microsoft Edge (hidden window). Phone view was tested at phone width, not on a real phone.
+Tested 18 December 2026 in Microsoft Edge (hidden window). Phone view was tested at phone width, not on a real phone.
 
 | # | WorkRadar must... | Result |
 |---|---|---|
-| 1 | Show a dashboard with attention, blocked, top work and today's events | PASS |
-| 2 | Show a summary with correct counts, labelled as not live AI | PASS |
-| 3 | Write the summary with real AI, as the brief asks ("AI-generated") | FAIL |
-| 4 | Show a priority feed (blocked, then due within 24 hours, then urgent) with source and status filters | PASS |
-| 5 | Rank deadlines at risk second, with a "Due today" or "Due tomorrow" tag | PASS (fixed and retested) |
-| 6 | Search by words, person or source, and say when nothing matches | PASS |
+| 1 | Show a Dashboard with greeting, date, team counts, stat cards and the four work boxes | PASS |
+| 2 | Write an AI summary, as the brief asks | FAIL (empty card until the next step) |
+| 3 | Show a priority feed (blocked, then due within 24 hours, then urgent) | PASS |
+| 4 | Filter the feed by source, person, priority, status and overdue, together with search, with Clear all | PASS |
+| 5 | Show a deadline countdown in green, amber or red | PASS |
+| 6 | Search from the top bar, and say when nothing matches | PASS |
 | 7 | Show a details page for an item | PASS |
-| 8 | Assign an item to a person | PASS |
-| 9 | Mark an item done and update the summary | PASS |
-| 10 | Snooze for 1 hour, until tomorrow or next week, and bring it back afterwards | PASS |
-| 11 | Draft a Nudge message and show "Nudge sent to ..." | PASS |
-| 12 | Copy the Nudge message with the button | NOT TESTED (hidden browser blocks copying) |
-| 13 | Show how long each person has been blocked | PASS |
-| 14 | Show who is overloaded | PASS |
-| 15 | Show the empty screen when nothing is urgent or blocked | PASS |
-| 16 | Show the error screen when data can't be read, with "Try again" | PASS |
-| 17 | Fit a phone screen, with the menu at the bottom | PASS |
+| 8 | Assign, Mark Done and Snooze | PASS |
+| 9 | Draft a Nudge message and show "Nudge sent to ..." | PASS |
+| 10 | Show how long each person has been blocked | PASS |
+| 11 | Show workload for all 8 people and who is overloaded (Team page) | PASS |
+| 12 | Suggest a reassignment, with Accept (really moves it) and Dismiss | PASS |
+| 13 | Show an activity timeline with All, Done, Assigned and Blocked | PASS |
+| 14 | Show this week's and last week's report | PASS |
+| 15 | Copy the weekly report and the Nudge message | NOT TESTED (hidden browser can't paste) |
+| 16 | Show an AI Insights page saying "Coming next" | PASS |
+| 17 | Show the empty and error screens | PASS |
+| 18 | Fit a phone screen, with scrolling pill tabs at the top | PASS |

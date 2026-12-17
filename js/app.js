@@ -1,9 +1,11 @@
 (function () {
   const app = document.getElementById("app");
-  const KEY = "workradar-changes-v4";
+  const KEY = "workradar-changes-v5";
   const SOURCES = ["Slack", "Jira", "GitHub", "Email"];
   const STATUS = { "new": "New", "in progress": "In progress", blocked: "Blocked", done: "Done", snoozed: "Snoozed" };
-  const filters = { source: "All", status: "All" };
+  const filters = { source: "All", person: "All", priority: "All", status: "All", due: "All" };
+  const dismissed = {};
+  let feedWords = "", activityType = "All", week = "this", asked = false;
   const query = { words: "", person: "All", source: "All" };
 
   // ---------- What the manager clicked, kept in this browser ----------
@@ -120,49 +122,6 @@
     });
   }, 60000);
 
-  // ---------- Team health: starts at 100 and loses points for each problem ----------
-  function health(all) {
-    const count = function (test) { return all.filter(test).length; };
-    const causes = [
-      [count(isUrgent), "urgent item", 8],
-      [count(isBlocked), "blocker", 10],
-      [count(function (i) { return isOpen(i) && i.due && new Date(i.due) < new Date(); }), "overdue item", 5]
-    ].filter(function (c) { return c[0]; })
-      .sort(function (a, b) { return b[0] * b[2] - a[0] * a[2]; });
-    const score = Math.max(0, 100 - causes.reduce(function (sum, c) { return sum + c[0] * c[2]; }, 0));
-    const level = score >= 80 ? ["Excellent", "good"] : score >= 60 ? ["Good", "good"] : score >= 40 ? ["Needs attention", "fair"] : ["Critical", "bad"];
-    const line = causes.length ? "Lowered by " + names(causes.map(function (c) { return plural(c[0], c[1]) + " (−" + c[0] * c[2] + ")"; })) + "." : "Nothing is lowering the score.";
-    return '<section class="card health ' + level[1] + '">' +
-      '<svg viewBox="0 0 36 36" role="img" aria-label="Team health ' + score + ' out of 100"><circle class="base" cx="18" cy="18" r="15.9"/>' +
-      '<circle class="value" cx="18" cy="18" r="15.9" stroke-dasharray="' + score + ' 100"/><text x="18" y="22">' + score + "</text></svg>" +
-      '<div><h2>Team health: ' + level[0] + '</h2><p class="muted">' + line + "</p></div></section>";
-  }
-
-  // ---------- Standup summary ----------
-  function standupText(all) {
-    const yesterday = new Date(startOfToday() - 1).toDateString();
-    const list = function (title, test, extra) {
-      const lines = sorted(all.filter(test)).map(function (i) { return "- " + i.title + " (" + i.owner + (extra ? extra(i) : "") + ")"; });
-      return title + "\n" + (lines.join("\n") || "- Nothing");
-    };
-    return [
-      list("Yesterday (done)", function (i) { return i.status === "done" && new Date(i.doneAt || i.time).toDateString() === yesterday; }),
-      list("Today (in progress)", function (i) { return i.status === "in progress"; }),
-      list("Blockers", isBlocked, function (i) { return ", waiting on " + i.waitingOn; })
-    ].join("\n\n");
-  }
-  function standup(all) {
-    return '<div class="narrow"><div class="head"><h1>Standup summary</h1><a class="btn" href="#/">← Back to Dashboard</a></div>' +
-      '<section class="card"><textarea id="message" class="tall" aria-label="Standup summary">' + esc(standupText(all)) + "</textarea>" +
-      '<button class="btn primary" data-do="copy">Copy</button></section></div>';
-  }
-
-  // ---------- Focus mode: only the three things that matter most ----------
-  function focus(all) {
-    const three = sorted(all.filter(function (i) { return isOpen(i) || isBlocked(i); })).slice(0, 3);
-    return '<div class="narrow"><div class="head"><h1>Focus mode</h1><a class="btn primary" href="#/">Exit</a></div>' +
-      (three.map(function (i) { return row(i); }).join("") || state("All caught up", "Nothing needs you right now.", "")) + "</div>";
-  }
   function row(i, line) {
     return '<a class="row" href="#/item/' + i.id + '">' +
       '<span class="src" title="' + i.source + '" aria-label="' + i.source + '">' + i.source[0] + "</span>" +
@@ -187,28 +146,16 @@
       '<a class="btn primary" href="#/feed">View all items</a>');
   }
 
-  // ---------- Summary: simple counting rules, not a live AI ----------
-  function summary(all) {
-    const urgent = all.filter(isUrgent);
-    const blocked = all.filter(isBlocked);
-    const people = Array.from(new Set(blocked.map(function (i) { return i.owner; })));
-    const done = all.filter(function (i) { return i.status === "done" && new Date(i.doneAt || i.time) >= startOfToday(); }).length;
-    const snoozed = all.filter(function (i) { return i.status === "snoozed"; }).length;
-    const first = sorted(blocked.concat(urgent))[0];
-    return {
-      headline: plural(urgent.length, "urgent item") + " and " + plural(blocked.length, "blocker") + (urgent.length + blocked.length === 1 ? " needs" : " need") + " you.",
-      sentences: [
-        people.length ? names(people) + (people.length === 1 ? " is" : " are") + " blocked." : "Nobody is blocked.",
-        plural(done, "item") + (done === 1 ? " was" : " were") + " completed today.",
-        snoozed ? plural(snoozed, "item") + (snoozed === 1 ? " is" : " are") + " snoozed." : "Nothing is snoozed.",
-        first ? "Start with “" + first.title + "”." : "Nothing needs you right now."
-      ]
-    };
+  function clearFilters() {
+    Object.keys(filters).forEach(function (k) { filters[k] = "All"; });
+    feedWords = "";
+    const box = document.getElementById("quickwords");
+    if (box) box.value = "";
   }
+  const isOverdue = function (i) { return isOpen(i) && !!i.due && new Date(i.due) < new Date(); };
 
   // ---------- Screens ----------
   function dashboard(all) {
-    const s = summary(all);
     const urgent = sorted(all.filter(isUrgent));
     const blocked = sorted(all.filter(isBlocked));
     const top = sorted(all.filter(function (i) { return isOpen(i) && i.status !== "blocked" && i.priority === "high"; })).slice(0, 3);
@@ -218,22 +165,10 @@
       return { item: i, at: new Date(at || 0) };
     }).filter(function (e) { return e.at >= startOfToday(); })
       .sort(function (a, b) { return b.at - a.at; });
+    const openCount = all.filter(function (i) { return isOpen(i) || isBlocked(i); }).length;
+    const date = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
-    const load = window.WORKRADAR_DATA.team.map(function (p) {
-      const mine = all.filter(function (i) { return i.owner === p.name && (isOpen(i) || isBlocked(i)); });
-      return { name: p.name, open: mine.length };
-    }).sort(function (a, b) { return b.open - a.open; });
-    const most = Math.max(1, load[0].open);
-    const average = load.reduce(function (sum, p) { return sum + p.open; }, 0) / load.length;
-    // "Clearly more than the rest" means at least 2 above the team average
-    const heavy = load.filter(function (p) { return p.open >= average + 2; }).map(function (p) { return p.name; });
-    const warning = heavy.length ? '<p class="waiting">⚠ ' + esc(names(heavy)) + (heavy.length === 1 ? " has" : " have") + " clearly more work than the rest.</p>" : "";
-    const bars = load.map(function (p) {
-      return '<div class="bar"><span>' + esc(p.name) + '</span><span class="track"><i style="width:' + (p.open / most * 100) +
-        '%"></i></span><span class="muted">' + p.open + " open</span></div>";
-    }).join("");
-
-    // The four big numbers use the same counts as the summary
+    // The four big numbers
     const numbers = [
       ["Urgent", urgent.length, "urgent", "!"], ["Blocked", blocked.length, "blocked", "⊘"],
       ["Done today", all.filter(function (i) { return i.status === "done" && new Date(i.doneAt || i.time) >= startOfToday(); }).length, "done", "✓"],
@@ -242,11 +177,9 @@
       return '<div class="stat ' + n[2] + '"><i aria-hidden="true">' + n[3] + "</i><b>" + n[1] + "</b><span>" + n[0] + "</span></div>";
     }).join("");
 
-    return '<div class="actions"><a class="btn" href="#/standup">Standup summary</a><a class="btn" href="#/focus">Focus mode</a></div>' +
-      '<section class="banner"><div><h1>' + s.headline + "</h1><p>" + esc(s.sentences.join(" ")) + "</p>" +
-      '<span class="label">Summary made by simple counting rules, not live AI</span></div>' +
-      '<a class="btn primary" href="#/feed/triage">Triage now →</a></section>' +
-      health(all) +
+    return '<section class="hello"><h1>Good morning, Team Lead 👋</h1><p>' + date + '</p><p class="muted">' +
+      window.WORKRADAR_DATA.team.length + " people · " + openCount + " open · " + blocked.length + " blocked</p></section>" +
+      '<section class="card ai"><h2>✨ AI summary</h2></section>' +
       '<div class="stats">' + numbers + "</div>" +
       (urgent.length + blocked.length ? "" : emptyScreen()) +
       '<div class="grid"><div class="col">' +
@@ -256,39 +189,173 @@
         blocked.map(function (i) { return row(i, i.owner + " is waiting on " + i.waitingOn.toLowerCase().replace("api", "API")); }).join("") || nothing("Nobody is blocked.")) +
       '</div><div class="col">' +
       box("Top work today", "See all", "#/feed", top.map(function (i) { return row(i); }).join("") || nothing("No high priority work open.")) +
-      box("What happened today", "See all", "#/feed", happened.map(function (e) { return row(e.item, e.item.owner + " · " + e.item.source + " · " + ago(e.at)); }).join("") || nothing("Nothing yet today.")) +
-      box("Who is overloaded", "", "", nothing("Bar shows all open items.") + bars + warning) +
+      box("What happened today", "See all", "#/activity", happened.map(function (e) { return row(e.item, e.item.owner + " · " + e.item.source + " · " + ago(e.at)); }).join("") || nothing("Nothing yet today.")) +
       "</div></div>";
   }
 
-  function chips(kind, options) {
-    return '<div class="group"><span class="muted">' + (kind === "source" ? "Source" : "Status") + ":</span>" +
-      options.map(function (o) {
-        return '<button class="chip' + (filters[kind] === o ? " on" : "") + '" data-do="filter" data-kind="' + kind + '" data-value="' + o + '">' + o + "</button>";
-      }).join("") + "</div>";
+  // ---------- Priority Feed ----------
+  const PRIORITIES = ["All", "Urgent", "High", "Normal", "Low"];
+  const STATUSES = ["All", "Blocked", "New", "In progress", "Done", "Snoozed"];
+  function filterList() {
+    return [["source", "Source", ["All"].concat(SOURCES)], ["person", "Person", ["All"].concat(people())],
+      ["priority", "Priority", PRIORITIES], ["status", "Status", STATUSES], ["due", "Due", ["All", "Overdue"]]];
   }
-  // On phones the filter chips are swapped for two dropdowns
-  function dropdown(kind, label, list) {
-    return "<label>" + label + '<select data-filter="' + kind + '">' + options(list, filters[kind]) + "</select></label>";
+  function chips(f) {
+    return '<div class="group"><span class="muted">' + f[1] + ":</span>" + f[2].map(function (o) {
+      return '<button class="chip' + (filters[f[0]] === o ? " on" : "") + '" data-do="filter" data-kind="' + f[0] + '" data-value="' + o + '">' + o + "</button>";
+    }).join("") + "</div>";
   }
-  function feed(all, urgentFirst) {
-    const sources = ["All"].concat(SOURCES);
-    const statuses = ["All", "Urgent", "Blocked", "New", "In progress", "Done", "Snoozed"];
+  // On phones the filter chips are swapped for small dropdowns
+  function dropdown(f) {
+    return "<label>" + f[1] + '<select data-filter="' + f[0] + '">' + options(f[2], filters[f[0]]) + "</select></label>";
+  }
+  function matches(i, words) {
+    const text = [i.title, i.description, i.owner, i.from, i.source, i.waitingOn || ""].join(" ").toLowerCase();
+    return words.toLowerCase().split(/\s+/).filter(Boolean).every(function (w) { return text.includes(w); });
+  }
+  function feed(all) {
     const list = sorted(all.filter(function (i) {
+      if (!matches(i, feedWords)) return false;
       if (filters.source !== "All" && i.source !== filters.source) return false;
+      if (filters.person !== "All" && i.owner !== filters.person) return false;
+      if (filters.priority !== "All" && i.priority !== filters.priority.toLowerCase()) return false;
+      if (filters.due === "Overdue" && !isOverdue(i)) return false;
       if (filters.status === "All") return isBlocked(i) || isOpen(i);
-      if (filters.status === "Urgent") return isUrgent(i);
       if (filters.status === "Blocked") return isBlocked(i);
       return STATUS[i.status] === filters.status;
     }));
-    // "Triage now" lifts urgent items above everything else
-    if (urgentFirst) list.sort(function (a, b) { return isUrgent(b) - isUrgent(a); });
-    return '<div class="narrow"><div class="head"><div><h1>Priority Feed</h1><p class="muted">' + (urgentFirst ? "Urgent items first, then blocked people." : "Blocked people first, then deadlines in the next 24 hours, then by urgency.") + ' Done and snoozed items have their own filters.</p></div>' +
+    return '<div class="narrow"><div class="head"><div><h1>Priority Feed</h1><p class="muted">Blocked people first, then deadlines in the next 24 hours, then by urgency. The search bar above filters this list too.</p></div>' +
       '<span class="pill">' + plural(list.length, filters.status === "All" ? "open item" : "item") + "</span></div>" +
-      '<div class="card filters">' + chips("source", sources) + chips("status", statuses) + "</div>" +
-      '<div class="drops">' + dropdown("source", "Source", sources) + dropdown("status", "Status", statuses) + "</div>" +
+      '<div class="card filters">' + filterList().map(chips).join("") + "</div>" +
+      '<div class="drops">' + filterList().map(dropdown).join("") + "</div>" +
+      '<p class="clear"><button class="link" data-do="clear">Clear all</button>' + (feedWords ? ' <span class="muted">Searching “' + esc(feedWords) + "”</span>" : "") + "</p>" +
       (list.map(function (i) { return row(i); }).join("") ||
-        state("Nothing here", "No items match these filters.", '<button class="btn primary" data-do="clear">Clear filters</button>')) + "</div>";
+        state("Nothing here", "No items match these filters.", '<button class="btn primary" data-do="clear">Clear all</button>')) + "</div>";
+  }
+
+  // ---------- Team ----------
+  function avatar(name) {
+    const n = people().indexOf(name);
+    return '<span class="avatar a' + (n < 0 ? 0 : n % 4) + '" aria-hidden="true">' + esc(name[0]) + "</span>";
+  }
+  // Workload % compares a person's open items with the team average (100% = average)
+  function workload(all) {
+    const load = window.WORKRADAR_DATA.team.map(function (p) {
+      return { name: p.name, role: p.role, open: all.filter(function (i) { return i.owner === p.name && (isOpen(i) || isBlocked(i)); }).length };
+    });
+    const average = load.reduce(function (sum, p) { return sum + p.open; }, 0) / load.length;
+    load.forEach(function (p) {
+      p.percent = average ? Math.round(p.open / average * 100) : 0;
+      p.label = p.open >= average + 2 ? "Overloaded" : p.open <= average - 1 ? "Free" : "Balanced";
+    });
+    return load.sort(function (a, b) { return b.open - a.open; });
+  }
+  function bars(list) {
+    const most = Math.max(1, Math.max.apply(null, list.map(function (p) { return p.value; })));
+    return list.map(function (p) {
+      return '<div class="bar"><span>' + esc(p.name) + '</span><span class="track"><i style="width:' + (p.value / most * 100) + '%"></i></span><span class="muted">' + p.text + "</span></div>";
+    }).join("");
+  }
+  // A small, ordinary task from the busiest person, offered to the person with the least work
+  function suggestion(all) {
+    const load = workload(all);
+    const busy = load.filter(function (p) { return p.label === "Overloaded"; })[0];
+    const free = load.filter(function (p) { return p.label === "Free"; }).pop();
+    if (!busy || !free) return null;
+    const weight = { low: 0, normal: 1, high: 2 };
+    const task = all.filter(function (i) {
+      return i.owner === busy.name && isOpen(i) && !isBlocked(i) && i.priority !== "urgent" && !dismissed[i.id];
+    }).sort(function (a, b) { return weight[a.priority] - weight[b.priority] || new Date(a.time) - new Date(b.time); })[0];
+    return task ? { task: task, from: busy.name, to: free.name } : null;
+  }
+  function team(all) {
+    const load = workload(all);
+    const heavy = load.filter(function (p) { return p.label === "Overloaded"; }).map(function (p) { return p.name; });
+    let advice = "";
+    if (asked) {
+      const s = suggestion(all);
+      advice = s ? '<div class="advice" data-id="' + s.task.id + '"><p>Move <strong>“' + esc(s.task.title) + '”</strong> from ' + esc(s.from) + " to " + esc(s.to) +
+        '?</p><div class="split"><button class="btn primary" data-do="accept" data-value="' + esc(s.to) + '">Accept</button><button class="btn" data-do="dismiss">Dismiss</button></div></div>' :
+        '<p class="waiting">No reassignment to suggest right now.</p>';
+    }
+    return '<div class="head"><h1>Team</h1><button class="btn primary" data-do="suggest">Suggest reassignment</button></div>' + advice +
+      box("Who is overloaded", "", "", nothing("Bar shows all open items.") +
+        bars(load.map(function (p) { return { name: p.name, value: p.open, text: p.open + " open" }; })) +
+        (heavy.length ? '<p class="waiting">⚠ ' + esc(names(heavy)) + (heavy.length === 1 ? " has" : " have") + " clearly more work than the rest.</p>" : "")) +
+      '<div class="people">' + load.map(function (p) {
+        return '<section class="card person">' + avatar(p.name) + "<h2>" + esc(p.name) + '</h2><p class="muted">' + esc(p.role) + "</p><b>" + p.percent +
+          '%</b><p class="muted">workload · ' + p.open + ' open</p><span class="pill ' + p.label.toLowerCase() + '">' + p.label + "</span></section>";
+      }).join("") + "</div>";
+  }
+
+  // ---------- Activity ----------
+  function events(all) {
+    const list = [];
+    all.forEach(function (i) {
+      const add = function (type, at, who, text) { if (at) list.push({ type: type, at: new Date(at), who: who, text: text, item: i }); };
+      if (i.status === "done") add("Done", i.doneAt || i.time, i.owner, i.owner + " finished");
+      add("Assigned", i.assignedAt, i.assignedTo, "Assigned to " + i.assignedTo);
+      add("Snoozed", i.snoozedAt || (i.status === "snoozed" ? i.time : null), i.owner, "Snoozed for " + i.owner);
+      add("Blocked", i.blockedSince, i.owner, i.owner + " got blocked on");
+      add("Nudged", i.nudgedAt, i.nudged, "Nudge to " + i.nudged);
+    });
+    return list.sort(function (a, b) { return b.at - a.at; });
+  }
+  function activity(all) {
+    const list = events(all).filter(function (e) { return activityType === "All" || e.type === activityType; });
+    return '<div class="narrow"><h1>Activity</h1><div class="group tabs">' + ["All", "Done", "Assigned", "Blocked"].map(function (t) {
+      return '<button class="chip' + (activityType === t ? " on" : "") + '" data-do="activity" data-value="' + t + '">' + t + "</button>";
+    }).join("") + "</div>" + (list.map(function (e) {
+      return '<a class="event" data-type="' + e.type + '" href="#/item/' + e.item.id + '">' + avatar(e.who) + '<span class="text"><span class="muted">' + esc(e.text) +
+        "</span><strong>" + esc(e.item.title) + '</strong></span><span class="muted">' + ago(e.at) + "</span></a>";
+    }).join("") || state("Nothing yet", "No activity of this kind.", "")) + "</div>";
+  }
+
+  // ---------- Reports ----------
+  function report(all) {
+    const thisMonday = new Date(startOfToday());
+    thisMonday.setDate(thisMonday.getDate() - (thisMonday.getDay() + 6) % 7);
+    const from = new Date(thisMonday);
+    if (week === "last") from.setDate(from.getDate() - 7);
+    const to = new Date(from);
+    to.setDate(to.getDate() + 7);
+    const inWeek = function (at) { return !!at && new Date(at) >= from && new Date(at) < to; };
+    const done = all.filter(function (i) { return i.status === "done" && inWeek(i.doneAt || i.time); });
+    const day = function (d) { return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }); };
+    return {
+      range: day(from) + " to " + day(new Date(to - 1)),
+      totals: [["Done", done.length], ["Assigned", all.filter(function (i) { return inWeek(i.assignedAt); }).length],
+        ["Blocked", all.filter(function (i) { return inWeek(i.blockedSince); }).length],
+        ["Overdue", all.filter(function (i) { return i.status !== "done" && inWeek(i.due) && new Date(i.due) < new Date(); }).length]],
+      // This week counts open work plus finished work; last week only what was finished
+      people: people().map(function (name) {
+        const finished = done.filter(function (i) { return i.owner === name; }).length;
+        const open = week === "this" ? all.filter(function (i) { return i.owner === name && (isOpen(i) || isBlocked(i)); }).length : 0;
+        return { name: name, value: finished + open, text: week === "this" ? finished + " done · " + open + " open" : finished + " done" };
+      })
+    };
+  }
+  function reportText(r) {
+    return "WorkRadar weekly report, " + r.range + "\n\n" + r.totals.map(function (t) { return t[0] + ": " + t[1]; }).join("\n") +
+      "\n\nWorkload\n" + r.people.map(function (p) { return "- " + p.name + ": " + p.text; }).join("\n");
+  }
+  function reports(all) {
+    const r = report(all);
+    return '<div class="narrow"><div class="head"><div><h1>Reports</h1><p class="muted">' + r.range + '</p></div><select id="week" aria-label="Week">' +
+      [["this", "This week"], ["last", "Last week"]].map(function (o) { return '<option value="' + o[0] + '"' + (week === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") +
+      '</select></div><div class="stats">' + r.totals.map(function (t) { return '<div class="stat"><b>' + t[1] + "</b><span>" + t[0] + "</span></div>"; }).join("") + "</div>" +
+      box("Workload per person", "", "", bars(r.people)) + '<p class="clear"><button class="btn primary" data-do="report">Copy weekly report</button></p></div>';
+  }
+
+  // Copies text without needing a box on screen
+  function copyText(text) {
+    const field = document.createElement("textarea");
+    field.value = text;
+    document.body.appendChild(field);
+    field.select();
+    const ok = document.execCommand("copy");
+    field.remove();
+    toast(ok ? "Copied" : "This browser blocked copying");
   }
 
   function options(list, chosen, allText) {
@@ -346,17 +413,22 @@
     const parts = location.hash.replace(/^#\/?/, "").split("/");
     const page = parts[0] || "home";
     document.querySelectorAll("[data-nav]").forEach(function (a) { a.classList.toggle("on", a.dataset.nav === page); });
-    // Focus mode hides the menu, search and footer
-    document.body.classList.toggle("focusing", page === "focus");
     try {
       const all = items();
       if (page === "feed") {
-        if (parts[1]) { filters.source = "All"; filters.status = { urgent: "Urgent", blocked: "Blocked" }[parts[1]] || "All"; }
-        app.innerHTML = feed(all, parts[1] === "triage");
+        // Shortcuts from the Dashboard open the feed already filtered
+        if (parts[1]) {
+          clearFilters();
+          if (parts[1] === "urgent") filters.priority = "Urgent";
+          if (parts[1] === "blocked") filters.status = "Blocked";
+        }
+        app.innerHTML = feed(all);
       } else if (page === "search") { app.innerHTML = search(); results(); }
       else if (page === "item") app.innerHTML = detail(all, Number(parts[1]));
-      else if (page === "standup") app.innerHTML = standup(all);
-      else if (page === "focus") app.innerHTML = focus(all);
+      else if (page === "team") app.innerHTML = team(all);
+      else if (page === "activity") app.innerHTML = activity(all);
+      else if (page === "reports") app.innerHTML = reports(all);
+      else if (page === "insights") app.innerHTML = state("AI Insights", "Coming next", "");
       else if (page === "empty") app.innerHTML = emptyScreen();
       else if (page === "error") app.innerHTML = errorScreen();
       else app.innerHTML = all.length ? dashboard(all) : emptyScreen();
@@ -371,7 +443,9 @@
     if (event.target.id === "reset") {
       try { localStorage.removeItem(KEY); } catch (e) {}
       changes = {};
-      filters.source = filters.status = "All";
+      Object.keys(dismissed).forEach(function (k) { delete dismissed[k]; });
+      asked = false;
+      clearFilters();
       render();
       return toast("Demo reset");
     }
@@ -386,7 +460,7 @@
       return render();
     }
     if (what === "clear") {
-      filters.source = filters.status = "All";
+      clearFilters();
       history.replaceState(null, "", "#/feed");
       return render();
     }
@@ -398,13 +472,25 @@
       return toast(ok ? "Copied" : "Press Ctrl and C to copy");
     }
 
+    if (what === "suggest") { asked = true; return render(); }
+    if (what === "activity") { activityType = button.dataset.value; return render(); }
+    if (what === "report") return copyText(reportText(report(items())));
+
     const id = Number(button.closest("[data-id]").dataset.id);
     const item = items().find(function (i) { return i.id === id; });
 
     if (what === "assign") {
       const owner = document.getElementById("owner").value;
-      save(id, { owner: owner });
+      save(id, { owner: owner, assignedTo: owner, assignedAt: new Date().toISOString() });
       toast("Assigned to " + owner);
+    } else if (what === "accept") {
+      const to = button.dataset.value;
+      save(id, { owner: to, assignedTo: to, assignedAt: new Date().toISOString() });
+      asked = false;
+      toast("Moved to " + to);
+    } else if (what === "dismiss") {
+      dismissed[id] = true;
+
     } else if (what === "done") {
       save(id, { status: "done", doneAt: new Date().toISOString() });
       toast("Marked done");
@@ -416,7 +502,7 @@
     } else if (what === "nudge") {
       const message = "Hi " + item.owner + ", I see “" + item.title + "” is waiting on " +
         item.waitingOn.toLowerCase().replace("api", "API") + ". What do you need from me to get you moving? Happy to help today.";
-      save(id, { nudged: item.owner });
+      save(id, { nudged: item.owner, nudgedAt: new Date().toISOString() });
       button.textContent = "Nudge sent to " + item.owner;
       document.getElementById("draft").innerHTML = '<div class="stack"><textarea id="message" aria-label="Draft message">' + esc(message) +
         '</textarea><button class="btn primary" data-do="copy">Copy message</button><p class="muted">Paste it into Slack yourself. WorkRadar sends nothing.</p></div>';
@@ -428,6 +514,7 @@
   document.addEventListener("submit", function (event) {
     if (event.target.id !== "quick") return;
     event.preventDefault();
+    if (location.hash.indexOf("#/feed") === 0) return;
     query.words = document.getElementById("quickwords").value;
     query.person = query.source = "All";
     document.getElementById("quickwords").value = "";
@@ -436,6 +523,7 @@
   });
 
   document.addEventListener("change", function (event) {
+    if (event.target.id === "week") { week = event.target.value; return render(); }
     const kind = event.target.dataset.filter;
     if (!kind) return;
     filters[kind] = event.target.value;
@@ -454,6 +542,11 @@
   try { if (localStorage.getItem("workradar-folded")) fold(true); } catch (e) {}
 
   document.addEventListener("input", function (event) {
+    if (event.target.id === "quickwords" && location.hash.indexOf("#/feed") === 0) {
+      feedWords = event.target.value;
+      history.replaceState(null, "", "#/feed");
+      return render();
+    }
     if (["words", "person", "source"].indexOf(event.target.id) === -1) return;
     query[event.target.id] = event.target.value;
     results();
@@ -465,7 +558,15 @@
     void app.offsetWidth;
     app.classList.add("enter");
   }
-  window.addEventListener("hashchange", function () { render(); enter(); window.scrollTo(0, 0); });
+  window.addEventListener("hashchange", function () {
+    asked = false;
+    if (location.hash.indexOf("#/feed") !== 0 && feedWords) { feedWords = ""; document.getElementById("quickwords").value = ""; }
+    render();
+    enter();
+    window.scrollTo(0, 0);
+    const tab = document.querySelector(".menu a.on");
+    if (tab) tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+  });
   render();
   enter();
 })();

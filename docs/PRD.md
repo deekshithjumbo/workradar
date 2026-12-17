@@ -14,7 +14,7 @@ Software team leads check Slack, Jira, GitHub and Email one by one to learn what
 
 ## User journey
 1. Priya opens WorkRadar in the morning.
-2. She reads a short summary of the day.
+2. She reads the day's numbers at a glance.
 3. She sees who is blocked at the top of the priority feed.
 4. She opens an item to read what happened and where it came from.
 5. She assigns it, marks it done, snoozes it, or drafts a nudge.
@@ -40,8 +40,8 @@ Software team leads check Slack, Jira, GitHub and Email one by one to learn what
 ## MVP scope
 **In**
 - Dashboard with today's top work, what happened today, what needs attention now and who is blocked.
-- Short summary, priority feed, search and item details.
-- Blocked timer and "who is overloaded" view.
+- Priority feed with filters, search and item details.
+- Blocked timer, Team, Activity and Reports pages.
 - Assign, Mark Done, Snooze and Nudge.
 - Empty and error screens.
 
@@ -53,7 +53,7 @@ Software team leads check Slack, Jira, GitHub and Email one by one to learn what
 **Important limits**
 - All data is pretend data.
 - Actions are remembered only in the browser where they were made. They do not appear on another device.
-- The summary is assembled by fixed rules, not written by a live AI model. The brief asks for an AI-powered app, so a real AI summary is the first thing to revisit before submission.
+- There is no AI yet: the AI summary card and AI Insights page are empty. The brief asks for an AI-powered app, so this comes next.
 
 ## Assumptions
 - The manager leads one software team of 8 people.
@@ -70,7 +70,7 @@ Software team leads check Slack, Jira, GitHub and Email one by one to learn what
 ## Features
 **Must-have**
 - Dashboard
-- AI summary (rule-based in this version)
+- AI summary (next step; an empty card for now)
 - Priority feed, blocked people first
 - Search
 - Item details page
@@ -80,14 +80,14 @@ Software team leads check Slack, Jira, GitHub and Email one by one to learn what
 - Nudge button: drafts a message to a blocked person (our own added idea)
 - Blocked timer: shows how long each person has been stuck
 - Who is overloaded: a bar per person showing their open work
-- Team health score (0 to 100) with the reason it is lower
-- Standup summary: yesterday, today and blockers, ready to copy
 - Deadline countdown: green, amber (within 24 hours) or red (overdue)
-- Focus mode: only the top 3 priorities
+- Priority feed filters: person, priority, status, overdue and source, with Clear all
+- Team page: workload per person, with a reassignment suggestion
+- Activity timeline of actions
+- Weekly report that can be copied
 
 **Nice-to-have**
 - Summary written by a real AI model
-- Filters by person or source
 - Undo for actions
 - "What changed since I last looked"
 - Real connections to the four tools

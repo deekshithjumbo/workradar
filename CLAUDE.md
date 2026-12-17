@@ -22,4 +22,4 @@ House rules:
 - Plain web files only, nothing to install.
 - All data comes from one pretend-data file in `js/`.
 - Never put passwords, keys or private details in any file.
-- The top summary is written by simple rules in the code: count urgent, blocked, done and snoozed items and turn the counts into 3 to 5 plain sentences. Label it so nobody thinks it is live AI. A real AI summary is a nice-to-have.
+- The AI summary card and AI Insights page are empty until the next step. Never present rule-based text as live AI.

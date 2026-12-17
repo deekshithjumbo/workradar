@@ -56,7 +56,7 @@
     ["Email", "Weekly delivery time report", "Operations team", "Divya", "normal", "in progress", today(260), "Average delivery in HSR Layout rose from 31 to 38 minutes."],
     ["GitHub", "Add tests for order cancellation", "Karthik", "Karthik", "normal", "in progress", today(280), "Cancellation has no automatic checks yet."],
     ["Jira", "Dark mode for the rider app", "Operations team", "Meera", "low", "new", today(320), "Riders find the screen too bright at night."],
-    ["Slack", "Pick a date for the team lunch", "Sneha", "Karthik", "low", "new", today(350), "Options are Friday or next Tuesday."],
+    ["Slack", "Pick a date for the team lunch", "Sneha", "Rohan", "low", "new", today(350), "Options are Friday or next Tuesday."],
     ["Email", "Invite to a restaurant partner meet-up", "Partner success team", "Sneha", "low", "new", daysAgo(1), "A meet-up in Jayanagar next month."],
     ["Jira", "Vegetarian-only filter remembers choice", "Karthik", "Rohan", "normal", "new", daysAgo(1), "The filter resets every time the app is reopened."],
     ["GitHub", "Tidy up old discount code", "Arjun", "Arjun", "low", "new", daysAgo(2), "Remove code for offers that have ended."],
@@ -64,7 +64,7 @@
     ["Email", "Customer interview notes", "Sneha", "Sneha", "normal", "in progress", daysAgo(2), "Notes from 6 customers about why they stop ordering."],
     ["Jira", "Kannada language option", "Sneha", "Meera", "normal", "new", daysAgo(3), "Offer the app in Kannada as well as English."],
     ["GitHub", "Smaller app download size", "Rohan", "Rohan", "low", "new", daysAgo(3), "The app has grown to 90 MB."],
-    ["Slack", "Ideas for reducing food packaging", "Divya", "Karthik", "low", "new", daysAgo(4), "Collecting suggestions from the team."],
+    ["Slack", "Ideas for reducing food packaging", "Divya", "Rohan", "low", "new", daysAgo(4), "Collecting suggestions from the team."],
     ["GitHub", "Speed up app releases", "Arjun", "Vikram", "high", "in progress", today(100), "Releasing a new version takes 40 minutes. The aim is under 15."],
     ["Slack", "Add servers before the New Year's Eve rush", "Rohan", "Vikram", "normal", "new", today(220), "Extra capacity is needed so the app stays fast on 31 December."],
     ["Email", "Monthly cloud hosting bill review", "Finance team", "Vikram", "low", "new", daysAgo(1), "The bill rose to ₹2,40,000 this month."],
@@ -89,6 +89,26 @@
   // What the blocked items are waiting on, and since when (used by the blocked timer).
   Object.assign(items[3], { waitingOn: "Payment API keys", blockedSince: daysAgo(2) });
   Object.assign(items[4], { waitingOn: "Design sign-off", blockedSince: daysAgo(1) });
+
+  // Some history: who was recently given what, and work finished last week (Monday to Sunday).
+  const monday = midnight.getTime() - ((now.getDay() + 6) % 7) * 86400000;
+  function lastWeek(daysBack) { return new Date(monday - daysBack * 86400000 + 15 * 3600000); }
+  Object.assign(items[11], { assignedAt: today(20), assignedTo: "Arjun" });
+  Object.assign(items[15], { assignedAt: today(150), assignedTo: "Arjun" });
+  [
+    ["Jira", "Show restaurant opening hours", "Sneha", "Meera", "normal", 6, "Hours now show on each restaurant page."],
+    ["GitHub", "Stop duplicate order emails", "Karthik", "Arjun", "high", 5, "Customers now get one email for each order."],
+    ["Slack", "Rider onboarding checklist", "Operations team", "Divya", "normal", 4, "New riders have a one-page checklist."],
+    ["Email", "Renew the maps service plan", "Finance team", "Vikram", "high", 3, "Renewed for ₹1,80,000 a year."],
+    ["Jira", "Clearer refund status screen", "Customer support", "Nisha", "normal", 3, "Customers can see where their refund is."],
+    ["GitHub", "Faster home screen", "Rohan", "Rohan", "normal", 2, "The home screen opens in 2 seconds."]
+  ].forEach(function (r, i) {
+    const at = lastWeek(r[5]);
+    const item = { id: items.length + 1, source: r[0], title: r[1], from: r[2], owner: r[3], priority: r[4], status: "done", time: at, description: r[6] };
+    if (i < 3) Object.assign(item, { assignedAt: new Date(at - 86400000), assignedTo: r[3] });
+    if (i === 1) item.blockedSince = new Date(at - 2 * 86400000);
+    items.push(item);
+  });
 
   window.WORKRADAR_DATA = { team: team, items: items };
 })();

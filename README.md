@@ -9,5 +9,5 @@ One screen for a busy team lead: today's top work, what happened, what needs att
 
 ## Good to know
 - **All data is pretend.** The people, companies and events are made up, and there are no real connections to any tool.
-- The summary is written by simple counting rules, not live AI.
+- There is no AI yet: the AI summary card and AI Insights page are placeholders.
 - Your clicks are remembered in your own browser only. **Reset demo** at the bottom starts again.
