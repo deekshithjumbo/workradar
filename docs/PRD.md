@@ -53,7 +53,7 @@ Software team leads check Slack, Jira, GitHub and Email one by one to learn what
 **Important limits**
 - All data is pretend data.
 - Actions are remembered only in the browser where they were made. They do not appear on another device.
-- There is no AI yet: the AI summary card and AI Insights page are empty. The brief asks for an AI-powered app, so this comes next.
+- AI works only in the online version. Offline, a simple rule-based version is shown and labelled "Offline".
 
 ## Assumptions
 - The manager leads one software team of 8 people.
@@ -65,12 +65,13 @@ Software team leads check Slack, Jira, GitHub and Email one by one to learn what
 - The blocked timer counts from when the pretend data says the block began, and stands out more strongly over time.
 - "Overloaded" means clearly more open items than the rest: at least 2 above the team average.
 - The app is in English.
-- Plain web files that open in a browser, with nothing extra to install.
+- Plain web files, plus one small online function that keeps the AI key secret.
 
 ## Features
 **Must-have**
 - Dashboard
-- AI summary (next step; an empty card for now)
+- AI summary by Gemini, with Regenerate and an offline fallback
+- Risk Radar: AI lists tasks likely to miss their deadline, rated High, Medium or Low
 - Priority feed, blocked people first
 - Search
 - Item details page
@@ -87,7 +88,6 @@ Software team leads check Slack, Jira, GitHub and Email one by one to learn what
 - Weekly report that can be copied
 
 **Nice-to-have**
-- Summary written by a real AI model
 - Undo for actions
 - "What changed since I last looked"
 - Real connections to the four tools

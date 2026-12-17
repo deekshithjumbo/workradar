@@ -9,5 +9,5 @@ One screen for a busy team lead: today's top work, what happened, what needs att
 
 ## Good to know
 - **All data is pretend.** The people, companies and events are made up, and there are no real connections to any tool.
-- There is no AI yet: the AI summary card and AI Insights page are placeholders.
+- The AI summary and Risk Radar use Google Gemini on the online version. Opened from your laptop, they show a simple version labelled "Offline".
 - Your clicks are remembered in your own browser only. **Reset demo** at the bottom starts again.

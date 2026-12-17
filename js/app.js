@@ -155,6 +155,76 @@
   const isOverdue = function (i) { return isOpen(i) && !!i.due && new Date(i.due) < new Date(); };
 
   // ---------- Screens ----------
+  // ---------- AI (Gemini, through api/ai.js) with an offline fallback ----------
+  const aiSaved = {};
+  function aiChanges(all) {
+    return all.filter(function (i) { return changes[i.id]; }).map(function (i) {
+      return { id: i.id, status: i.status, owner: i.owner, blocked: isBlocked(i) };
+    });
+  }
+  function offlineSummary(all) {
+    const urgent = sorted(all.filter(isUrgent)), blocked = sorted(all.filter(isBlocked));
+    const first = blocked[0] || urgent[0];
+    return { text: (blocked.length ? names(blocked.map(function (i) { return i.owner + " (" + i.waitingOn.toLowerCase().replace("api", "API") + ")"; })) + (blocked.length === 1 ? " is" : " are") + " blocked. " : "Nobody is blocked. ") +
+      plural(urgent.length, "urgent item") + (urgent.length === 1 ? " is" : " are") + " open. " + (first ? "Start with “" + first.title + "”." : "Nothing needs you right now.") };
+  }
+  // Without AI: overdue or stuck near a deadline is High, due within a day is Medium, later is Low
+  function offlineRisk(all) {
+    const order = { High: 0, Medium: 1, Low: 2 };
+    return { risks: all.filter(function (i) { return isBlocked(i) || (isOpen(i) && i.due); }).map(function (i) {
+      if (isBlocked(i)) return { id: i.id, level: "High", reason: "Blocked, waiting on " + i.waitingOn.toLowerCase().replace("api", "API") + "." };
+      if (isOverdue(i)) return { id: i.id, level: "High", reason: "The deadline has already passed." };
+      if (dueSoon(i)) return { id: i.id, level: "Medium", reason: "Due within 24 hours and " + (i.status === "new" ? "not started." : "still open.") };
+      return { id: i.id, level: "Low", reason: "The deadline is more than a day away." };
+    }).sort(function (a, b) { return order[a.level] - order[b.level]; }).slice(0, 6) };
+  }
+  function usable(type, data) {
+    return !!data && (type === "summary" ? typeof data.text === "string" && !!data.text : Array.isArray(data.risks));
+  }
+  // Returns what we have now; asks the AI if this situation has not been asked about yet
+  function ai(type, all, again) {
+    const sent = aiChanges(all);
+    const key = type + JSON.stringify(sent);
+    if (aiSaved[key] && !again) return aiSaved[key];
+    const entry = aiSaved[key] = { loading: true };
+    const stop = new AbortController();
+    const timer = setTimeout(function () { stop.abort(); }, 25000);
+    Promise.resolve().then(function () {
+      return fetch("api/ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: type, changes: sent }), signal: stop.signal });
+    }).then(function (reply) {
+      if (!reply.ok) throw new Error("AI unavailable");
+      return reply.json();
+    }).then(function (data) {
+      if (!usable(type, data)) throw new Error("AI answer not understood");
+      entry.data = data;
+    }).catch(function () {
+      entry.offline = true;
+    }).then(function () {
+      clearTimeout(timer);
+      entry.loading = false;
+      const box = document.getElementById("ai-" + type);
+      if (box) box.outerHTML = aiCard(type, items());
+    });
+    return entry;
+  }
+  function aiCard(type, all) {
+    const entry = ai(type, all);
+    const data = entry.offline ? (type === "summary" ? offlineSummary(all) : offlineRisk(all)) : entry.data;
+    let body = '<div class="shimmer" role="status" aria-label="The AI is writing"><i></i><i></i><i></i></div>';
+    if (!entry.loading && type === "summary") body = '<p class="ai-text">' + esc(data.text) + "</p>";
+    if (!entry.loading && type === "risk") {
+      body = data.risks.map(function (r) {
+        const item = all.find(function (i) { return i.id === r.id && i.status !== "done"; });
+        const level = ["High", "Medium", "Low"].indexOf(r.level) > -1 ? r.level : "Low";
+        return item ? '<a class="risk ' + level.toLowerCase() + '" href="#/item/' + item.id + '"><span class="pill">' + level + '</span><span class="text"><strong>' + esc(item.title) +
+          '</strong><span class="muted">' + esc(item.owner) + " · " + esc(r.reason) + "</span></span></a>" : "";
+      }).join("") || nothing("No tasks look at risk.");
+    }
+    const label = entry.loading ? "" : entry.offline ? '<span class="pill snoozed">Offline · simple rules, not AI</span>' : '<span class="pill">Written by Gemini AI</span>';
+    return '<section class="card ai" id="ai-' + type + '"><div class="head"><h2>' + (type === "summary" ? "✨ AI summary" : "Risk Radar") + "</h2>" + label + "</div>" + body +
+      '<p class="clear"><button class="btn" data-do="regenerate" data-value="' + type + '"' + (entry.loading ? " disabled" : "") + ">Regenerate</button></p></section>";
+  }
+
   function dashboard(all) {
     const urgent = sorted(all.filter(isUrgent));
     const blocked = sorted(all.filter(isBlocked));
@@ -165,7 +235,7 @@
       return { item: i, at: new Date(at || 0) };
     }).filter(function (e) { return e.at >= startOfToday(); })
       .sort(function (a, b) { return b.at - a.at; });
-    const openCount = all.filter(function (i) { return isOpen(i) || isBlocked(i); }).length;
+    const openCount = all.filter(function (i) { return i.status !== "done"; }).length;
     const date = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
     // The four big numbers
@@ -179,7 +249,7 @@
 
     return '<section class="hello"><h1>Good morning, Team Lead 👋</h1><p>' + date + '</p><p class="muted">' +
       window.WORKRADAR_DATA.team.length + " people · " + openCount + " open · " + blocked.length + " blocked</p></section>" +
-      '<section class="card ai"><h2>✨ AI summary</h2></section>' +
+      aiCard("summary", all) +
       '<div class="stats">' + numbers + "</div>" +
       (urgent.length + blocked.length ? "" : emptyScreen()) +
       '<div class="grid"><div class="col">' +
@@ -428,7 +498,7 @@
       else if (page === "team") app.innerHTML = team(all);
       else if (page === "activity") app.innerHTML = activity(all);
       else if (page === "reports") app.innerHTML = reports(all);
-      else if (page === "insights") app.innerHTML = state("AI Insights", "Coming next", "");
+      else if (page === "insights") app.innerHTML = '<div class="narrow"><div class="head"><div><h1>AI Insights</h1><p class="muted">Tasks likely to miss their deadline.</p></div></div>' + aiCard("risk", all) + "</div>";
       else if (page === "empty") app.innerHTML = emptyScreen();
       else if (page === "error") app.innerHTML = errorScreen();
       else app.innerHTML = all.length ? dashboard(all) : emptyScreen();
@@ -472,6 +542,12 @@
       return toast(ok ? "Copied" : "Press Ctrl and C to copy");
     }
 
+    if (what === "regenerate") {
+      const type = button.dataset.value;
+      ai(type, items(), true);
+      document.getElementById("ai-" + type).outerHTML = aiCard(type, items());
+      return;
+    }
     if (what === "suggest") { asked = true; return render(); }
     if (what === "activity") { activityType = button.dataset.value; return render(); }
     if (what === "report") return copyText(reportText(report(items())));

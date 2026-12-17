@@ -25,3 +25,6 @@ All old and new checks passed at laptop and phone width. Pasting the copied stan
 
 ## New pages (18 December 2026)
 All checks for the new dashboard, Team, Activity, Reports, feed filters and phone width passed. See docs/CHECKS.md.
+
+## Gemini AI (18 December 2026)
+Server function and screens passed with a stand-in AI. The real Gemini call is not yet tested.

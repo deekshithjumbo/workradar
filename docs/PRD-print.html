@@ -89,7 +89,7 @@
 <ul>
 <li>All data is pretend data.</li>
 <li>Actions are remembered only in the browser where they were made. They do not appear on another device.</li>
-<li>There is no AI yet: the AI summary card and AI Insights page are empty. The brief asks for an AI-powered app, so this comes next.</li>
+<li>AI works only in the online version. Offline, a simple rule-based version is shown and labelled "Offline".</li>
 </ul>
 
 <h2>Assumptions</h2>
@@ -103,14 +103,15 @@
 <li>The blocked timer counts from when the pretend data says the block began, and stands out more strongly over time.</li>
 <li>"Overloaded" means clearly more open items than the rest: at least 2 above the team average.</li>
 <li>The app is in English.</li>
-<li>Plain web files that open in a browser, with nothing extra to install.</li>
+<li>Plain web files, plus one small online function that keeps the AI key secret.</li>
 </ul>
 
 <h2>Features</h2>
 <h3>Must-have</h3>
 <ul>
 <li>Dashboard</li>
-<li>AI summary (next step; an empty card for now)</li>
+<li>AI summary by Gemini, with Regenerate and an offline fallback</li>
+<li>Risk Radar: AI lists tasks likely to miss their deadline, rated High, Medium or Low</li>
 <li>Priority feed, blocked people first</li>
 <li>Search</li>
 <li>Item details page</li>
@@ -128,7 +129,6 @@
 </ul>
 <h3>Nice-to-have</h3>
 <ul>
-<li>Summary written by a real AI model</li>
 <li>Undo for actions</li>
 <li>"What changed since I last looked"</li>
 <li>Real connections to the four tools</li>

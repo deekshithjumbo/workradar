@@ -169,3 +169,16 @@ textarea { border-radius: 14px; width: 100%; min-height: 96px; }
   .people { grid-template-columns: 1fr 1fr; gap: 8px; }
   .person b { font-size: 22px; line-height: 28px; margin-top: 4px; }
 }
+
+.ai-text { font-size: 16px; line-height: 25px; }
+.shimmer i { display: block; height: 14px; margin-bottom: 10px; border-radius: 9999px; background: linear-gradient(90deg, var(--inner) 25%, #3a3450 50%, var(--inner) 75%); background-size: 200% 100%; animation: shimmer 1.3s linear infinite; }
+.shimmer i:last-child { width: 60%; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.risk { display: flex; align-items: flex-start; gap: 12px; padding: 12px; margin-top: 8px; border: 1px solid transparent; border-radius: 14px; background: var(--inner); }
+.risk .text { min-width: 0; }
+.risk strong { display: block; }
+.risk .pill { flex: none; min-width: 66px; text-align: center; }
+.risk.high { border-color: #f87171; }
+.risk.high .pill { background: #ef4444; color: #fff; animation: pulse 1.6s ease-out infinite; }
+.risk.medium .pill { background: #3a3110; color: #facc15; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, .7); } 70%, 100% { box-shadow: 0 0 0 9px rgba(239, 68, 68, 0); } }

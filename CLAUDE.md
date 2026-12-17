@@ -19,7 +19,7 @@ Folders:
 - `tests/`: test results
 
 House rules:
-- Plain web files only, nothing to install.
+- Plain web files, nothing to install. The one exception is `api/ai.js`, which runs on Vercel and calls Gemini.
 - All data comes from one pretend-data file in `js/`.
 - Never put passwords, keys or private details in any file.
-- The AI summary card and AI Insights page are empty until the next step. Never present rule-based text as live AI.
+- The Gemini key lives only in Vercel's GEMINI_API_KEY setting, never in a file. Without AI, show the counting version labelled "Offline".
