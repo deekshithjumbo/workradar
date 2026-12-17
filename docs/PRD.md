@@ -62,7 +62,7 @@ Software team leads check Slack, Jira, GitHub and Email one by one to learn what
 - Nudge writes a draft Slack message. The manager copies and sends it.
 - Assign means choosing a team member from a list.
 - Snooze hides an item until a chosen later time.
-- The blocked timer counts from when the pretend data says the block began, and turns redder over time.
+- The blocked timer counts from when the pretend data says the block began, and stands out more strongly over time.
 - "Overloaded" means clearly more open items than the rest: at least 2 above the team average.
 - The app is in English.
 - Plain web files that open in a browser, with nothing extra to install.
@@ -80,6 +80,10 @@ Software team leads check Slack, Jira, GitHub and Email one by one to learn what
 - Nudge button: drafts a message to a blocked person (our own added idea)
 - Blocked timer: shows how long each person has been stuck
 - Who is overloaded: a bar per person showing their open work
+- Team health score (0 to 100) with the reason it is lower
+- Standup summary: yesterday, today and blockers, ready to copy
+- Deadline countdown: green, amber (within 24 hours) or red (overdue)
+- Focus mode: only the top 3 priorities
 
 **Nice-to-have**
 - Summary written by a real AI model

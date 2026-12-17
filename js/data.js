@@ -70,7 +70,10 @@
     ["Email", "Monthly cloud hosting bill review", "Finance team", "Vikram", "low", "new", daysAgo(1), "The bill rose to ₹2,40,000 this month."],
     ["Jira", "Redesign the order rating screen", "Customer support", "Nisha", "normal", "in progress", today(130), "Few customers rate their orders on the current screen."],
     ["Slack", "Icons for new food categories", "Meera", "Nisha", "normal", "new", today(270), "Icons are needed for millet, vegan and late-night food."],
-    ["Email", "Restaurant partner feedback on menu photos", "Partner success team", "Nisha", "low", "new", daysAgo(2), "Partners say photos look cropped on small phones."]
+    ["Email", "Restaurant partner feedback on menu photos", "Partner success team", "Nisha", "low", "new", daysAgo(2), "Partners say photos look cropped on small phones."],
+    ["GitHub", "Fix map pin jumping on the tracking page", "Karthik", "Rohan", "normal", "done", daysAgo(1), "The rider pin now moves smoothly."],
+    ["Jira", "Set up alerts for failed payments", "Arjun", "Vikram", "high", "done", daysAgo(1), "The team is now told within 5 minutes if payments start failing."],
+    ["Slack", "New empty cart illustration", "Sneha", "Nisha", "low", "done", daysAgo(1), "The new drawing is ready for the app."]
   ];
 
   const items = rows.map(function (r, i) {
@@ -78,7 +81,7 @@
   });
 
   // Due dates, as hours from now, by item number. Under 24 hours counts as "due soon".
-  const dueInHours = { 1: 4, 15: 9, 19: 22, 14: 72, 28: 120 };
+  const dueInHours = { 1: 4, 15: 9, 19: 22, 14: 72, 28: 120, 17: -24, 18: -3 };
   items.forEach(function (item) {
     if (dueInHours[item.id]) item.due = new Date(now.getTime() + dueInHours[item.id] * 3600000);
   });

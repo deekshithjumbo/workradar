@@ -19,3 +19,6 @@ Not tested: a real phone, other browsers, the Copy button.
 
 ## After the dark redesign, 18 December 2026
 All checks passed at laptop and phone width in Microsoft Edge, including the folding sidebar, phone dropdowns and top search. Copy button still not tested.
+
+## Health score, standup, countdown, focus mode (18 December 2026)
+All old and new checks passed at laptop and phone width. Pasting the copied standup text was not tested.

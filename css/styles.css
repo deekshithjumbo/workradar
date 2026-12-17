@@ -139,3 +139,22 @@ textarea { border-radius: 14px; width: 100%; min-height: 96px; }
   .searchbar input { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-bottom: 12px; }
+.health { display: flex; align-items: center; gap: 18px; margin-bottom: 16px; }
+.health svg { flex: none; width: 92px; height: 92px; }
+.health circle { fill: none; stroke-width: 3.2; }
+.health .base { stroke: var(--inner); }
+.health .value { stroke: var(--accent); stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; }
+.health text { fill: var(--text); font-size: 11px; font-weight: 800; text-anchor: middle; }
+.pill.due.green { background: #143522; color: var(--green); }
+.pill.due.amber { background: #3a3110; color: #facc15; }
+.pill.due.red { background: #3d1518; color: #f87171; }
+textarea.tall { min-height: 380px; margin-bottom: 12px; }
+.focusing .side, .focusing .top, .focusing footer { display: none; }
+@media (max-width: 760px) {
+  .actions { justify-content: stretch; }
+  .actions .btn { flex: 1; }
+  .health { gap: 12px; margin-bottom: 12px; }
+  .health svg { width: 68px; height: 68px; }
+}

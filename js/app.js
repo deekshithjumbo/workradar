@@ -1,6 +1,6 @@
 (function () {
   const app = document.getElementById("app");
-  const KEY = "workradar-changes-v3";
+  const KEY = "workradar-changes-v4";
   const SOURCES = ["Slack", "Jira", "GitHub", "Email"];
   const STATUS = { "new": "New", "in progress": "In progress", blocked: "Blocked", done: "Done", snoozed: "Snoozed" };
   const filters = { source: "All", status: "All" };
@@ -91,11 +91,77 @@
     if (isUrgent(i)) out += '<span class="pill urgent">Urgent</span>';
     if (isBlocked(i)) out += '<span class="pill blocked">Blocked</span>';
     if (!isUrgent(i) && i.status !== "blocked") out += '<span class="pill ' + i.status.split(" ")[0] + '">' + STATUS[i.status] + "</span>";
-    if (dueSoon(i)) {
-      const today = new Date(i.due).toDateString() === new Date().toDateString();
-      out += '<span class="pill wait1">Due ' + (today ? "today" : "tomorrow") + "</span>";
-    }
-    return out + timer(i);
+    return out + countdown(i) + timer(i);
+  }
+
+  // ---------- Deadline countdown ----------
+  function dueText(due) {
+    const gap = new Date(due) - Date.now();
+    const mins = Math.abs(gap) / 60000;
+    // Time left rounds up, time overdue rounds down
+    const round = gap >= 0 ? Math.ceil : Math.floor;
+    const amount = mins < 60 ? plural(Math.max(1, round(mins)), "minute") :
+      mins < 1440 ? plural(round(mins / 60), "hour") : plural(round(mins / 1440), "day");
+    return gap >= 0 ? "Due in " + amount : "Overdue by " + amount;
+  }
+  function dueColour(due) {
+    const gap = new Date(due) - Date.now();
+    return gap < 0 ? "red" : gap <= 24 * 3600000 ? "amber" : "green";
+  }
+  function countdown(i) {
+    if (!i.due || i.status === "done") return "";
+    return '<span class="pill due ' + dueColour(i.due) + '" data-due="' + new Date(i.due).toISOString() + '">' + dueText(i.due) + "</span>";
+  }
+  // Update just the countdowns each minute, so nothing you are typing is lost
+  setInterval(function () {
+    document.querySelectorAll("[data-due]").forEach(function (pill) {
+      pill.textContent = dueText(pill.dataset.due);
+      pill.className = "pill due " + dueColour(pill.dataset.due);
+    });
+  }, 60000);
+
+  // ---------- Team health: starts at 100 and loses points for each problem ----------
+  function health(all) {
+    const count = function (test) { return all.filter(test).length; };
+    const causes = [
+      [count(isUrgent), "urgent item", 8],
+      [count(isBlocked), "blocker", 10],
+      [count(function (i) { return isOpen(i) && i.due && new Date(i.due) < new Date(); }), "overdue item", 5]
+    ].filter(function (c) { return c[0]; })
+      .sort(function (a, b) { return b[0] * b[2] - a[0] * a[2]; });
+    const score = Math.max(0, 100 - causes.reduce(function (sum, c) { return sum + c[0] * c[2]; }, 0));
+    const level = score >= 80 ? ["Excellent", "good"] : score >= 60 ? ["Good", "good"] : score >= 40 ? ["Needs attention", "fair"] : ["Critical", "bad"];
+    const line = causes.length ? "Lowered by " + names(causes.map(function (c) { return plural(c[0], c[1]) + " (−" + c[0] * c[2] + ")"; })) + "." : "Nothing is lowering the score.";
+    return '<section class="card health ' + level[1] + '">' +
+      '<svg viewBox="0 0 36 36" role="img" aria-label="Team health ' + score + ' out of 100"><circle class="base" cx="18" cy="18" r="15.9"/>' +
+      '<circle class="value" cx="18" cy="18" r="15.9" stroke-dasharray="' + score + ' 100"/><text x="18" y="22">' + score + "</text></svg>" +
+      '<div><h2>Team health: ' + level[0] + '</h2><p class="muted">' + line + "</p></div></section>";
+  }
+
+  // ---------- Standup summary ----------
+  function standupText(all) {
+    const yesterday = new Date(startOfToday() - 1).toDateString();
+    const list = function (title, test, extra) {
+      const lines = sorted(all.filter(test)).map(function (i) { return "- " + i.title + " (" + i.owner + (extra ? extra(i) : "") + ")"; });
+      return title + "\n" + (lines.join("\n") || "- Nothing");
+    };
+    return [
+      list("Yesterday (done)", function (i) { return i.status === "done" && new Date(i.doneAt || i.time).toDateString() === yesterday; }),
+      list("Today (in progress)", function (i) { return i.status === "in progress"; }),
+      list("Blockers", isBlocked, function (i) { return ", waiting on " + i.waitingOn; })
+    ].join("\n\n");
+  }
+  function standup(all) {
+    return '<div class="narrow"><div class="head"><h1>Standup summary</h1><a class="btn" href="#/">← Back to Dashboard</a></div>' +
+      '<section class="card"><textarea id="message" class="tall" aria-label="Standup summary">' + esc(standupText(all)) + "</textarea>" +
+      '<button class="btn primary" data-do="copy">Copy</button></section></div>';
+  }
+
+  // ---------- Focus mode: only the three things that matter most ----------
+  function focus(all) {
+    const three = sorted(all.filter(function (i) { return isOpen(i) || isBlocked(i); })).slice(0, 3);
+    return '<div class="narrow"><div class="head"><h1>Focus mode</h1><a class="btn primary" href="#/">Exit</a></div>' +
+      (three.map(function (i) { return row(i); }).join("") || state("All caught up", "Nothing needs you right now.", "")) + "</div>";
   }
   function row(i, line) {
     return '<a class="row" href="#/item/' + i.id + '">' +
@@ -176,9 +242,11 @@
       return '<div class="stat ' + n[2] + '"><i aria-hidden="true">' + n[3] + "</i><b>" + n[1] + "</b><span>" + n[0] + "</span></div>";
     }).join("");
 
-    return '<section class="banner"><div><h1>' + s.headline + "</h1><p>" + esc(s.sentences.join(" ")) + "</p>" +
+    return '<div class="actions"><a class="btn" href="#/standup">Standup summary</a><a class="btn" href="#/focus">Focus mode</a></div>' +
+      '<section class="banner"><div><h1>' + s.headline + "</h1><p>" + esc(s.sentences.join(" ")) + "</p>" +
       '<span class="label">Summary made by simple counting rules, not live AI</span></div>' +
       '<a class="btn primary" href="#/feed/triage">Triage now →</a></section>' +
+      health(all) +
       '<div class="stats">' + numbers + "</div>" +
       (urgent.length + blocked.length ? "" : emptyScreen()) +
       '<div class="grid"><div class="col">' +
@@ -278,6 +346,8 @@
     const parts = location.hash.replace(/^#\/?/, "").split("/");
     const page = parts[0] || "home";
     document.querySelectorAll("[data-nav]").forEach(function (a) { a.classList.toggle("on", a.dataset.nav === page); });
+    // Focus mode hides the menu, search and footer
+    document.body.classList.toggle("focusing", page === "focus");
     try {
       const all = items();
       if (page === "feed") {
@@ -285,6 +355,8 @@
         app.innerHTML = feed(all, parts[1] === "triage");
       } else if (page === "search") { app.innerHTML = search(); results(); }
       else if (page === "item") app.innerHTML = detail(all, Number(parts[1]));
+      else if (page === "standup") app.innerHTML = standup(all);
+      else if (page === "focus") app.innerHTML = focus(all);
       else if (page === "empty") app.innerHTML = emptyScreen();
       else if (page === "error") app.innerHTML = errorScreen();
       else app.innerHTML = all.length ? dashboard(all) : emptyScreen();
@@ -319,6 +391,13 @@
       return render();
     }
 
+    if (what === "copy") {
+      const field = document.getElementById("message");
+      field.select();
+      const ok = document.execCommand("copy");
+      return toast(ok ? "Copied" : "Press Ctrl and C to copy");
+    }
+
     const id = Number(button.closest("[data-id]").dataset.id);
     const item = items().find(function (i) { return i.id === id; });
 
@@ -342,11 +421,6 @@
       document.getElementById("draft").innerHTML = '<div class="stack"><textarea id="message" aria-label="Draft message">' + esc(message) +
         '</textarea><button class="btn primary" data-do="copy">Copy message</button><p class="muted">Paste it into Slack yourself. WorkRadar sends nothing.</p></div>';
       return;
-    } else if (what === "copy") {
-      const field = document.getElementById("message");
-      field.select();
-      const ok = document.execCommand("copy");
-      return toast(ok ? "Copied" : "Press Ctrl and C to copy");
     }
     render();
   });
