@@ -15,7 +15,7 @@ Folders:
 - `css/`: styles (how it looks)
 - `js/`: code (how it works), including the one pretend-data file
 - `docs/`: product documents, such as the brief and the PRD
-- `design/`: Stitch screen designs
+- `design/`: design rules (DESIGN.md) and screenshots of every page
 - `tests/`: test results
 
 House rules:

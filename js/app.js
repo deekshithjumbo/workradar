@@ -1,6 +1,6 @@
 (function () {
   const app = document.getElementById("app");
-  const KEY = "workradar-changes-v2";
+  const KEY = "workradar-changes-v3";
   const SOURCES = ["Slack", "Jira", "GitHub", "Email"];
   const STATUS = { "new": "New", "in progress": "In progress", blocked: "Blocked", done: "Done", snoozed: "Snoozed" };
   const filters = { source: "All", status: "All" };
@@ -167,10 +167,19 @@
         '%"></i></span><span class="muted">' + p.open + " open</span></div>";
     }).join("");
 
-    return '<form id="quick"><input type="search" id="quickwords" aria-label="Search all work" placeholder="Search all work, then press Enter"></form>' +
-      '<section class="banner"><div><h1>' + s.headline + "</h1><p>" + esc(s.sentences.join(" ")) + "</p>" +
+    // The four big numbers use the same counts as the summary
+    const numbers = [
+      ["Urgent", urgent.length, "hot"], ["Blocked", blocked.length, "hot"],
+      ["Done today", all.filter(function (i) { return i.status === "done" && new Date(i.doneAt || i.time) >= startOfToday(); }).length, ""],
+      ["Snoozed", all.filter(function (i) { return i.status === "snoozed"; }).length, ""]
+    ].map(function (n) {
+      return '<div class="stat ' + n[2] + '"><b>' + n[1] + "</b><span>" + n[0] + "</span></div>";
+    }).join("");
+
+    return '<section class="banner"><div><h1>' + s.headline + "</h1><p>" + esc(s.sentences.join(" ")) + "</p>" +
       '<span class="label">Summary made by simple counting rules, not live AI</span></div>' +
       '<a class="btn primary" href="#/feed/triage">Triage now →</a></section>' +
+      '<div class="stats">' + numbers + "</div>" +
       (urgent.length + blocked.length ? "" : emptyScreen()) +
       '<div class="grid"><div class="col">' +
       box("Needs attention now", plural(urgent.length, "item"), "#/feed/urgent",
@@ -190,7 +199,13 @@
         return '<button class="chip' + (filters[kind] === o ? " on" : "") + '" data-do="filter" data-kind="' + kind + '" data-value="' + o + '">' + o + "</button>";
       }).join("") + "</div>";
   }
+  // On phones the filter chips are swapped for two dropdowns
+  function dropdown(kind, label, list) {
+    return "<label>" + label + '<select data-filter="' + kind + '">' + options(list, filters[kind]) + "</select></label>";
+  }
   function feed(all, urgentFirst) {
+    const sources = ["All"].concat(SOURCES);
+    const statuses = ["All", "Urgent", "Blocked", "New", "In progress", "Done", "Snoozed"];
     const list = sorted(all.filter(function (i) {
       if (filters.source !== "All" && i.source !== filters.source) return false;
       if (filters.status === "All") return isBlocked(i) || isOpen(i);
@@ -201,9 +216,9 @@
     // "Triage now" lifts urgent items above everything else
     if (urgentFirst) list.sort(function (a, b) { return isUrgent(b) - isUrgent(a); });
     return '<div class="narrow"><div class="head"><div><h1>Priority Feed</h1><p class="muted">' + (urgentFirst ? "Urgent items first, then blocked people." : "Blocked people first, then deadlines in the next 24 hours, then by urgency.") + ' Done and snoozed items have their own filters.</p></div>' +
-      '<span class="pill">' + plural(list.length, "item") + "</span></div>" +
-      '<div class="card filters">' + chips("source", ["All"].concat(SOURCES)) +
-      chips("status", ["All", "Urgent", "Blocked", "New", "In progress", "Done", "Snoozed"]) + "</div>" +
+      '<span class="pill">' + plural(list.length, filters.status === "All" ? "open item" : "item") + "</span></div>" +
+      '<div class="card filters">' + chips("source", sources) + chips("status", statuses) + "</div>" +
+      '<div class="drops">' + dropdown("source", "Source", sources) + dropdown("status", "Status", statuses) + "</div>" +
       (list.map(function (i) { return row(i); }).join("") ||
         state("Nothing here", "No items match these filters.", '<button class="btn primary" data-do="clear">Clear filters</button>')) + "</div>";
   }
@@ -341,8 +356,28 @@
     event.preventDefault();
     query.words = document.getElementById("quickwords").value;
     query.person = query.source = "All";
-    location.hash = "#/search";
+    document.getElementById("quickwords").value = "";
+    if (location.hash === "#/search") render();
+    else location.hash = "#/search";
   });
+
+  document.addEventListener("change", function (event) {
+    const kind = event.target.dataset.filter;
+    if (!kind) return;
+    filters[kind] = event.target.value;
+    history.replaceState(null, "", "#/feed");
+    render();
+  });
+
+  // ☰ folds the sidebar away on laptops, and the browser remembers it
+  const toggle = document.getElementById("toggle");
+  function fold(folded) {
+    document.body.classList.toggle("folded", folded);
+    toggle.setAttribute("aria-expanded", String(!folded));
+    try { localStorage.setItem("workradar-folded", folded ? "1" : ""); } catch (e) {}
+  }
+  toggle.addEventListener("click", function () { fold(!document.body.classList.contains("folded")); });
+  try { if (localStorage.getItem("workradar-folded")) fold(true); } catch (e) {}
 
   document.addEventListener("input", function (event) {
     if (["words", "person", "source"].indexOf(event.target.id) === -1) return;
@@ -350,6 +385,13 @@
     results();
   });
 
-  window.addEventListener("hashchange", function () { render(); window.scrollTo(0, 0); });
+  // The soft entrance plays when a screen opens, not after every click
+  function enter() {
+    app.classList.remove("enter");
+    void app.offsetWidth;
+    app.classList.add("enter");
+  }
+  window.addEventListener("hashchange", function () { render(); enter(); window.scrollTo(0, 0); });
   render();
+  enter();
 })();

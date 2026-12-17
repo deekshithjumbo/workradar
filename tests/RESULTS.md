@@ -16,3 +16,6 @@ Not tested: a real phone, other browsers, the Copy button.
 
 ## After feedback round 1
 13 of 13 checks passed for the seven fixes, including the opening numbers and phone width.
+
+## After the dark redesign, 18 December 2026
+All checks passed at laptop and phone width in Microsoft Edge, including the folding sidebar, phone dropdowns and top search. Copy button still not tested.
