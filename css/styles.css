@@ -182,3 +182,5 @@ textarea { border-radius: 14px; width: 100%; min-height: 96px; }
 .risk.high .pill { background: #ef4444; color: #fff; animation: pulse 1.6s ease-out infinite; }
 .risk.medium .pill { background: #3a3110; color: #facc15; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, .7); } 70%, 100% { box-shadow: 0 0 0 9px rgba(239, 68, 68, 0); } }
+
+.actions-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }

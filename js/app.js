@@ -116,6 +116,7 @@
   }
   // Update just the countdowns each minute, so nothing you are typing is lost
   setInterval(function () {
+    document.querySelectorAll("[data-updated]").forEach(function (note) { note.textContent = updatedText(Number(note.dataset.updated)); });
     document.querySelectorAll("[data-due]").forEach(function (pill) {
       pill.textContent = dueText(pill.dataset.due);
       pill.className = "pill due " + dueColour(pill.dataset.due);
@@ -181,12 +182,28 @@
   function usable(type, data) {
     return !!data && (type === "summary" ? typeof data.text === "string" && !!data.text : Array.isArray(data.risks));
   }
-  // Returns what we have now; asks the AI if this situation has not been asked about yet
+  // The last AI answer is kept in this browser, so it can be shown at once next time
+  const AI_KEY = "workradar-ai";
+  function remembered() {
+    try { return JSON.parse(localStorage.getItem(AI_KEY)) || {}; } catch (e) { return {}; }
+  }
+  function updatedText(at) {
+    return Date.now() - at < 60000 ? "Updated just now" : "Updated " + ago(at).replace("m ago", " min ago");
+  }
+  // Returns what we have now, and quietly asks the AI for a newer answer when needed
   function ai(type, all, again) {
+    let entry = aiSaved[type];
+    if (!entry) {
+      const old = remembered()[type];
+      entry = aiSaved[type] = old && usable(type, old.data) && old.at ? { data: old.data, at: old.at } : {};
+    }
     const sent = aiChanges(all);
-    const key = type + JSON.stringify(sent);
-    if (aiSaved[key] && !again) return aiSaved[key];
-    const entry = aiSaved[key] = { loading: true };
+    const key = JSON.stringify(sent);
+    // Ask on the first visit, after something changed, after a minute, or on Regenerate
+    if (entry.loading || (!again && entry.askedFor === key && Date.now() - entry.askedAt < 60000)) return entry;
+    entry.loading = true;
+    entry.askedFor = key;
+    entry.askedAt = Date.now();
     const stop = new AbortController();
     const timer = setTimeout(function () { stop.abort(); }, 45000);
     Promise.resolve().then(function () {
@@ -197,8 +214,15 @@
     }).then(function (data) {
       if (!usable(type, data)) throw new Error("AI answer not understood");
       entry.data = data;
+      entry.at = Date.now();
+      entry.failed = false;
+      try {
+        const all = remembered();
+        all[type] = { data: data, at: entry.at };
+        localStorage.setItem(AI_KEY, JSON.stringify(all));
+      } catch (e) {}
     }).catch(function () {
-      entry.offline = true;
+      entry.failed = true;
     }).then(function () {
       clearTimeout(timer);
       entry.loading = false;
@@ -209,10 +233,12 @@
   }
   function aiCard(type, all) {
     const entry = ai(type, all);
-    const data = entry.offline ? (type === "summary" ? offlineSummary(all) : offlineRisk(all)) : entry.data;
+    const offline = !entry.data && entry.failed && !entry.loading;
+    const data = entry.data || (offline ? (type === "summary" ? offlineSummary(all) : offlineRisk(all)) : null);
+    // The shimmer only shows when there is nothing at all to show yet
     let body = '<div class="shimmer" role="status" aria-label="The AI is writing"><i></i><i></i><i></i></div>';
-    if (!entry.loading && type === "summary") body = '<p class="ai-text">' + esc(data.text) + "</p>";
-    if (!entry.loading && type === "risk") {
+    if (data && type === "summary") body = '<p class="ai-text">' + esc(data.text) + "</p>";
+    if (data && type === "risk") {
       body = data.risks.map(function (r) {
         const item = all.find(function (i) { return i.id === r.id && i.status !== "done"; });
         const level = ["High", "Medium", "Low"].indexOf(r.level) > -1 ? r.level : "Low";
@@ -220,9 +246,15 @@
           '</strong><span class="muted">' + esc(item.owner) + " · " + esc(r.reason) + "</span></span></a>" : "";
       }).join("") || nothing("No tasks look at risk.");
     }
-    const label = entry.loading ? "" : entry.offline ? '<span class="pill snoozed">Offline · simple rules, not AI</span>' : '<span class="pill">Written by Gemini AI</span>';
+    let label = "", when = "";
+    if (offline) label = '<span class="pill snoozed">Offline · simple rules, not AI</span>';
+    else if (entry.data) {
+      label = '<span class="pill">Written by Gemini AI</span>';
+      when = '<span class="muted"><span data-updated="' + entry.at + '">' + updatedText(entry.at) + "</span>" +
+        (entry.loading ? " · refreshing…" : entry.failed ? " · could not refresh" : "") + "</span>";
+    }
     return '<section class="card ai" id="ai-' + type + '"><div class="head"><h2>' + (type === "summary" ? "✨ AI summary" : "Risk Radar") + "</h2>" + label + "</div>" + body +
-      '<p class="clear"><button class="btn" data-do="regenerate" data-value="' + type + '"' + (entry.loading ? " disabled" : "") + ">Regenerate</button></p></section>";
+      '<p class="clear actions-row"><button class="btn" data-do="regenerate" data-value="' + type + '"' + (entry.loading ? " disabled" : "") + ">Regenerate</button>" + when + "</p></section>";
   }
 
   function dashboard(all) {

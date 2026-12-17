@@ -25,7 +25,7 @@ Calm, dark and clear. Big white numbers, orange for urgent, amber and red for de
 - Stat cards: small icon tile on top, big number, small label.
 
 ## Motion
-Screens fade up gently (320ms); rows lift on hover; a shimmer while the AI writes; a red pulse on High risk. Motion is off if the device asks for less.
+Screens fade up gently (320ms); rows lift on hover; a shimmer while the AI writes; a red pulse on High risk. Motion is off if the device asks for less. The shimmer shows only when there is no saved AI answer yet.
 
 ## Layout
 - **Laptop:** left sidebar (Dashboard, Priority Feed, Team, Activity, Reports, AI Insights) that folds with ☰; search bar at the top; no tabs.
