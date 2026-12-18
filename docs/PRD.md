@@ -73,7 +73,7 @@ Software team leads check Slack, Jira, GitHub and Email one by one to learn what
 - AI summary by Gemini, with Regenerate and an offline fallback
 - Risk Radar: AI lists tasks likely to miss their deadline, rated High, Medium or Low
 - Priority feed, blocked people first
-- Search
+- Search, with live suggestions as you type
 - Item details page
 - Assign, Mark Done, Snooze
 - Empty and error states

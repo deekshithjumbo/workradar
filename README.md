@@ -9,7 +9,7 @@ One screen for a busy team lead: today's top work, what happened, what needs att
 - **Activity:** a timeline of what was done, assigned, snoozed, blocked and nudged.
 - **Reports:** a weekly snapshot you can copy.
 - **AI Insights:** Risk Radar, the tasks likely to miss their deadline.
-- **Also:** search, item details, Assign, Mark Done, Snooze and Nudge.
+- **Also:** search with live suggestions, item details, Assign, Mark Done, Snooze and Nudge.
 
 A dark purple design, with a sidebar (☰ folds it) on laptop and pill tabs on phone.
 

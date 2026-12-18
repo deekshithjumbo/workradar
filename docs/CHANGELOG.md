@@ -9,3 +9,4 @@
 - Team page with Who is overloaded and Suggest reassignment.
 - Activity timeline and Reports weekly snapshot.
 - Search, item details, Assign, Mark Done, Snooze and Nudge.
+- Live suggestions under the search box, with keyboard control.

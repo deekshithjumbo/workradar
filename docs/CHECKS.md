@@ -24,3 +24,4 @@ Tested 18 December 2026 in Microsoft Edge (hidden window). Phone view was tested
 | 18 | Show a sidebar that folds with ☰ on laptop, and fit a phone screen with scrolling pill tabs | PASS |
 | 19 | Show a simple summary labelled "Offline" when the AI is unavailable | PASS |
 | 20 | Show the last AI answer at once with "Updated X min ago", then refresh quietly | PASS (stand-in AI) |
+| 21 | Suggest up to 5 matches while typing (title, person, tag), with highlight, arrows, Enter, tap and "No matches", on laptop and phone | PASS |

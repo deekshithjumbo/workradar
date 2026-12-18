@@ -660,6 +660,77 @@
     results();
   });
 
+  // ---------- Live suggestions under the top search box ----------
+  const searchBox = document.getElementById("quickwords");
+  const suggestBox = document.getElementById("suggest");
+  let picked = -1;
+
+  // Tags are the labels shown on an item: source, priority, status and overdue
+  function tags(i) {
+    return [i.source, i.priority, STATUS[i.status], isBlocked(i) ? "Blocked" : "", isOverdue(i) ? "Overdue" : ""].join(" ");
+  }
+  function marked(text, words) {
+    const pattern = new RegExp("(" + words.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|") + ")", "gi");
+    return String(text).split(pattern).map(function (part, n) { return n % 2 ? "<mark>" + esc(part) + "</mark>" : esc(part); }).join("");
+  }
+  function closeSuggestions() {
+    suggestBox.hidden = true;
+    picked = -1;
+    searchBox.setAttribute("aria-expanded", "false");
+    searchBox.removeAttribute("aria-activedescendant");
+  }
+  function suggest() {
+    const typed = searchBox.value.trim().toLowerCase();
+    if (typed.length < 2) return closeSuggestions();
+    const words = typed.split(/\s+/).sort(function (a, b) { return b.length - a.length; });
+    const has = function (text) { return words.every(function (w) { return text.toLowerCase().includes(w); }); };
+    const found = sorted(items().filter(function (i) { return has(i.title + " " + i.owner + " " + tags(i)); }))
+      .sort(function (a, b) { return has(b.title) - has(a.title); }).slice(0, 5);
+    suggestBox.innerHTML = found.map(function (i, n) {
+      return '<a class="option" role="option" id="option-' + n + '" tabindex="-1" aria-selected="false" href="#/item/' + i.id + '"><strong>' + marked(i.title, words) +
+        '</strong><span class="muted">' + marked(i.owner, words) + " · " + marked(i.source, words) + " · " + marked(i.priority + " · " + STATUS[i.status], words) + "</span></a>";
+    }).join("") || '<p class="option muted">No matches</p>';
+    suggestBox.hidden = false;
+    picked = -1;
+    searchBox.setAttribute("aria-expanded", "true");
+    searchBox.removeAttribute("aria-activedescendant");
+  }
+  function openSuggestion(link) {
+    closeSuggestions();
+    searchBox.value = "";
+    searchBox.blur();
+    location.hash = link.getAttribute("href");
+  }
+  searchBox.addEventListener("input", suggest);
+  searchBox.addEventListener("focus", suggest);
+  searchBox.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") { if (!suggestBox.hidden) event.preventDefault(); return closeSuggestions(); }
+    const list = suggestBox.hidden ? [] : suggestBox.querySelectorAll("a");
+    if (!list.length) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (event.key === "ArrowDown") picked = (picked + 1) % list.length;
+      else picked = picked <= 0 ? list.length - 1 : picked - 1;
+      list.forEach(function (link, n) { link.setAttribute("aria-selected", String(n === picked)); });
+      searchBox.setAttribute("aria-activedescendant", list[picked].id);
+    } else if (event.key === "Enter" && picked > -1) {
+      event.preventDefault();
+      openSuggestion(list[picked]);
+    }
+  });
+  suggestBox.addEventListener("click", function (event) {
+    const link = event.target.closest("a");
+    if (!link) return;
+    event.preventDefault();
+    openSuggestion(link);
+  });
+  document.addEventListener("click", function (event) { if (!event.target.closest("#quick")) closeSuggestions(); });
+  document.getElementById("quick").addEventListener("focusout", function (event) {
+    if (event.relatedTarget && !event.relatedTarget.closest("#quick")) closeSuggestions();
+  });
+  document.getElementById("quick").addEventListener("submit", closeSuggestions);
+  window.addEventListener("hashchange", closeSuggestions);
+
   // The soft entrance plays when a screen opens, not after every click
   function enter() {
     app.classList.remove("enter");
